@@ -5,6 +5,7 @@ export default defineConfig({
     'bin/sm': 'bin/sm.ts',
   },
   format: ['esm'],
+  fixedExtension: false,
   target: 'node24',
   platform: 'node',
   splitting: true,
