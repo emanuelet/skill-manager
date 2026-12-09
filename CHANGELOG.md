@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-09
+
 ## [1.3.7] - 2026-10-07
 
 ### Fixed
@@ -56,6 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 - Saved credentials remain bound to their endpoint; authentication errors redact secrets and setup does not auto-adopt skills
 
 ## [1.3.0] - 2026-10-06
+
 ### Changed
 
 - Replaced the `skilled` dependency with internal local-history collectors and a native/MCP usage ledger
