@@ -27,11 +27,7 @@ export async function createCommand(name: string, opts: CreateOptions): Promise<
 
   // Read template
   const templateName = opts.template ?? 'basic';
-  const templatePath = path.join(
-    __dirname,
-    '../../templates',
-    `skill-${templateName}.md`
-  );
+  const templatePath = path.join(__dirname, '../../templates', `skill-${templateName}.md`);
 
   let content: string;
   if (await fs.pathExists(templatePath)) {

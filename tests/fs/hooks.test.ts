@@ -160,11 +160,15 @@ describe('handleSessionStart', () => {
     const { handleSessionStart } = await import('../../src/core/hooks.js');
     const { readMeta } = await import('../../src/core/meta.js');
 
-    await createTestSkill('py-helper', {
-      name: 'Python Helper',
-      description: 'Helps with Python',
-      triggers: { files: ['requirements.txt'] },
-    }, { usageCount: 2 });
+    await createTestSkill(
+      'py-helper',
+      {
+        name: 'Python Helper',
+        description: 'Helps with Python',
+        triggers: { files: ['requirements.txt'] },
+      },
+      { usageCount: 2 },
+    );
 
     const projectDir = path.join(os.tmpdir(), `sm-hook-usage-${Date.now()}`);
     await fs.ensureDir(projectDir);
@@ -263,10 +267,14 @@ describe('handleSessionStart', () => {
     resetStateCache();
 
     // dep-lib deploys to codex only (cc = 'none')
-    await createTestSkill('dep-lib', {
-      name: 'Dep Lib',
-      description: 'Codex-only dependency',
-    }, { deployAs: { cc: 'none', codex: 'skill' } });
+    await createTestSkill(
+      'dep-lib',
+      {
+        name: 'Dep Lib',
+        description: 'Codex-only dependency',
+      },
+      { deployAs: { cc: 'none', codex: 'skill' } },
+    );
 
     // parent targets both cc+codex and depends on dep-lib
     await createTestSkill('parent-skill', {
@@ -340,11 +348,15 @@ describe('handleSessionStart', () => {
   it('does not report deployed for skills with no deployable tools', async () => {
     const { handleSessionStart } = await import('../../src/core/hooks.js');
 
-    await createTestSkill('no-deploy-skill', {
-      name: 'No Deploy',
-      description: 'Has no deploy targets',
-      triggers: { files: ['special.txt'] },
-    }, { deployAs: { cc: 'none', codex: 'none' } });
+    await createTestSkill(
+      'no-deploy-skill',
+      {
+        name: 'No Deploy',
+        description: 'Has no deploy targets',
+        triggers: { files: ['special.txt'] },
+      },
+      { deployAs: { cc: 'none', codex: 'none' } },
+    );
 
     const projectDir = path.join(os.tmpdir(), `sm-hook-nodeploy-${Date.now()}`);
     await fs.ensureDir(projectDir);
@@ -370,12 +382,16 @@ describe('handleSessionStart', () => {
     const { readMeta } = await import('../../src/core/meta.js');
 
     // Skill with missing dependency — deployment should be skipped
-    await createTestSkill('orphan-skill', {
-      name: 'Orphan Skill',
-      description: 'Has missing dep',
-      depends: ['nonexistent-dep'],
-      triggers: { files: ['orphan.txt'] },
-    }, { usageCount: 0 });
+    await createTestSkill(
+      'orphan-skill',
+      {
+        name: 'Orphan Skill',
+        description: 'Has missing dep',
+        depends: ['nonexistent-dep'],
+        triggers: { files: ['orphan.txt'] },
+      },
+      { usageCount: 0 },
+    );
 
     const projectDir = path.join(os.tmpdir(), `sm-hook-nousage-${Date.now()}`);
     await fs.ensureDir(projectDir);

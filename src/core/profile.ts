@@ -6,12 +6,17 @@ import { SmError } from '../utils/errors.js';
 const ProfileSchema = z.object({
   name: z.string(),
   description: z.string().optional(),
-  skills: z.array(z.object({
-    name: z.string(),
-    tools: z.array(z.enum(['cc', 'agents', 'codex'])).default(['cc', 'agents']).transform(
-      (tools) => [...new Set(tools.map((tool) => tool === 'codex' ? 'agents' : tool))],
-    ),
-  })).default([]),
+  skills: z
+    .array(
+      z.object({
+        name: z.string(),
+        tools: z
+          .array(z.enum(['cc', 'agents', 'codex']))
+          .default(['cc', 'agents'])
+          .transform((tools) => [...new Set(tools.map((tool) => (tool === 'codex' ? 'agents' : tool)))]),
+      }),
+    )
+    .default([]),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
 });

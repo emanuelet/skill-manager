@@ -3,10 +3,9 @@ import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const pkgPath = [
-  path.resolve(__dirname, '../../package.json'),
-  path.resolve(__dirname, '../package.json'),
-].find(existsSync);
+const pkgPath = [path.resolve(__dirname, '../../package.json'), path.resolve(__dirname, '../package.json')].find(
+  existsSync,
+);
 
 if (!pkgPath) throw new Error('Unable to locate package.json');
 

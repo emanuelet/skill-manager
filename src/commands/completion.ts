@@ -1,6 +1,7 @@
 import { UsageError } from '../utils/errors.js';
 
-const SUBCOMMANDS = 'import list add remove sync info doctor create edit search convert init install profile backup restore backups history rollback suggest completion hooks analytics source pack publish mcp generate';
+const SUBCOMMANDS =
+  'import list add remove sync info doctor create edit search convert init install profile backup restore backups history rollback suggest completion hooks analytics source pack publish mcp generate';
 
 export function completionCommand(shell: 'bash' | 'zsh' | 'fish'): string {
   switch (shell) {

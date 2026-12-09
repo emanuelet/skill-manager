@@ -13,11 +13,7 @@ export interface PublishResult {
  * Export a skill to a portable directory structure.
  * Copies SKILL.md and references/, but strips .sm-meta.json and .sm-history.json.
  */
-export async function publishSkill(
-  slug: string,
-  outDir: string,
-  overwrite?: boolean,
-): Promise<PublishResult> {
+export async function publishSkill(slug: string, outDir: string, overwrite?: boolean): Promise<PublishResult> {
   const srcDir = skillDir(slug);
   if (!(await fs.pathExists(srcDir))) {
     throw new SkillNotFoundError(slug);
@@ -27,10 +23,7 @@ export async function publishSkill(
 
   const exists = await fs.pathExists(outPath);
   if (exists && !overwrite) {
-    throw new SmError(
-      `Target directory already exists: ${outPath}. Use --overwrite to replace.`,
-      'PUBLISH_EXISTS',
-    );
+    throw new SmError(`Target directory already exists: ${outPath}. Use --overwrite to replace.`, 'PUBLISH_EXISTS');
   }
 
   if (exists && overwrite) {

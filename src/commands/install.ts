@@ -15,7 +15,9 @@ export async function installCommand(opts: InstallOptions): Promise<void> {
 
   if (opts.profile) {
     if (!manifest.profiles[opts.profile]) {
-      throw new UsageError(`Unknown profile: "${opts.profile}". Available profiles: ${Object.keys(manifest.profiles).join(', ') || '(none)'}`);
+      throw new UsageError(
+        `Unknown profile: "${opts.profile}". Available profiles: ${Object.keys(manifest.profiles).join(', ') || '(none)'}`,
+      );
     }
     manifest.activeProfile = opts.profile;
   }

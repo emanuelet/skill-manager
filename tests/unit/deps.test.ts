@@ -1,11 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  buildDepGraphFromData,
-  resolveDeps,
-  getDependents,
-  detectCycle,
-  type DepGraph,
-} from '../../src/core/deps.js';
+import { buildDepGraphFromData, resolveDeps, getDependents, detectCycle, type DepGraph } from '../../src/core/deps.js';
 
 describe('buildDepGraphFromData', () => {
   it('builds a graph from skill data', () => {
@@ -58,9 +52,7 @@ describe('resolveDeps', () => {
   });
 
   it('detects missing dependencies', () => {
-    const graph = buildDepGraphFromData([
-      { slug: 'a', depends: ['missing-dep'] },
-    ]);
+    const graph = buildDepGraphFromData([{ slug: 'a', depends: ['missing-dep'] }]);
     const result = resolveDeps('a', graph);
     expect(result.missing).toEqual(['missing-dep']);
     expect(result.circular).toBeNull();
@@ -78,9 +70,7 @@ describe('resolveDeps', () => {
   });
 
   it('handles no dependencies', () => {
-    const graph = buildDepGraphFromData([
-      { slug: 'a', depends: [] },
-    ]);
+    const graph = buildDepGraphFromData([{ slug: 'a', depends: [] }]);
     const result = resolveDeps('a', graph);
     expect(result.ordered).toEqual(['a']);
     expect(result.missing).toEqual([]);

@@ -88,7 +88,8 @@ describe('addLinkRecord', () => {
 
 describe('removeLinkRecord', () => {
   it('removes a record', async () => {
-    const { addLinkRecord, removeLinkRecord, getLinkRecords, resetStateCache } = await import('../../src/core/state.js');
+    const { addLinkRecord, removeLinkRecord, getLinkRecords, resetStateCache } =
+      await import('../../src/core/state.js');
     resetStateCache();
 
     await addLinkRecord({
@@ -153,7 +154,13 @@ describe('scope-aware operations', () => {
     // Add user-scoped
     await addLinkRecord({ ...base, linkPath: '/user/a', targetPath: '/b' });
     // Add project-scoped
-    await addLinkRecord({ ...base, linkPath: '/project/a', targetPath: '/b', scope: 'project', projectRoot: '/tmp/proj' });
+    await addLinkRecord({
+      ...base,
+      linkPath: '/project/a',
+      targetPath: '/b',
+      scope: 'project',
+      projectRoot: '/tmp/proj',
+    });
 
     const all = await getLinkRecords('foo');
     expect(all).toHaveLength(2);
@@ -181,7 +188,8 @@ describe('scope-aware operations', () => {
   });
 
   it('removeLinkRecord with project scope only removes project record', async () => {
-    const { addLinkRecord, removeLinkRecord, getLinkRecords, resetStateCache } = await import('../../src/core/state.js');
+    const { addLinkRecord, removeLinkRecord, getLinkRecords, resetStateCache } =
+      await import('../../src/core/state.js');
     resetStateCache();
 
     const base = {
@@ -193,7 +201,13 @@ describe('scope-aware operations', () => {
 
     // Add user and project records
     await addLinkRecord({ ...base, linkPath: '/user/a', targetPath: '/b' });
-    await addLinkRecord({ ...base, linkPath: '/project/a', targetPath: '/b', scope: 'project', projectRoot: '/tmp/proj' });
+    await addLinkRecord({
+      ...base,
+      linkPath: '/project/a',
+      targetPath: '/b',
+      scope: 'project',
+      projectRoot: '/tmp/proj',
+    });
 
     // Remove only project record
     await removeLinkRecord('foo', 'cc', 'project', '/tmp/proj');

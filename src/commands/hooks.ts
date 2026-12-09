@@ -18,7 +18,9 @@ export async function hooksRunCommand(event: string): Promise<void> {
   }
 
   if (process.stdin.isTTY) {
-    throw new UsageError('sm hooks run expects JSON input on stdin. This command is called by Claude Code hooks, not invoked directly.');
+    throw new UsageError(
+      'sm hooks run expects JSON input on stdin. This command is called by Claude Code hooks, not invoked directly.',
+    );
   }
 
   const chunks: Buffer[] = [];
@@ -78,9 +80,7 @@ export async function hooksSetupCommand(opts: HooksSetupOptions): Promise<void> 
   const hooks = settings.hooks as Record<string, unknown[]> | undefined;
   if (hooks?.SessionStart) {
     const existing = hooks.SessionStart as Array<{ hooks?: Array<{ command?: string }> }>;
-    const alreadyConfigured = existing.some((entry) =>
-      entry.hooks?.some((h) => h.command?.includes('sm hooks run')),
-    );
+    const alreadyConfigured = existing.some((entry) => entry.hooks?.some((h) => h.command?.includes('sm hooks run')));
     if (alreadyConfigured) {
       console.log(chalk.dim(`Hook already configured in ${settingsPath}`));
       return;

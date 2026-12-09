@@ -338,8 +338,8 @@ export function SkillBrowserScreen({
       }
       if (input === 'f') {
         const filters: FilterOption[] = hasProjectLinks
-            ? ['all', 'cc', 'agents', 'project', 'undeployed', 'remote']
-            : ['all', 'cc', 'agents', 'undeployed', 'remote'];
+          ? ['all', 'cc', 'agents', 'project', 'undeployed', 'remote']
+          : ['all', 'cc', 'agents', 'undeployed', 'remote'];
         const idx = filters.indexOf(filter);
         setFilter(filters[(idx + 1) % filters.length]);
         setSelectedIndex(0);

@@ -20,9 +20,7 @@ export function formatTable(rows: Record<string, unknown>[], columns: Column[]):
   });
 
   // Header
-  const header = columns
-    .map((col, i) => chalk.bold(pad(col.header, widths[i], col.align)))
-    .join('  ');
+  const header = columns.map((col, i) => chalk.bold(pad(col.header, widths[i], col.align))).join('  ');
 
   const separator = widths.map((w) => '─'.repeat(w)).join('──');
 
@@ -33,7 +31,7 @@ export function formatTable(rows: Record<string, unknown>[], columns: Column[]):
         const val = col.format ? col.format(row[col.key]) : String(row[col.key] ?? '');
         return pad(val, widths[i], col.align);
       })
-      .join('  ')
+      .join('  '),
   );
 
   return [header, separator, ...body].join('\n');

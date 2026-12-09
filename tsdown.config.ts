@@ -1,4 +1,4 @@
-import { defineConfig } from 'tsup';
+import { defineConfig } from 'tsdown';
 
 export default defineConfig({
   entry: {
@@ -7,7 +7,6 @@ export default defineConfig({
   format: ['esm'],
   target: 'node24',
   platform: 'node',
-  external: ['node:sqlite'],
   splitting: true,
   sourcemap: true,
   clean: true,
@@ -17,5 +16,8 @@ export default defineConfig({
   },
   esbuildOptions(options) {
     options.jsx = 'automatic';
+  },
+  deps: {
+    neverBundle: ['node:sqlite'],
   },
 });

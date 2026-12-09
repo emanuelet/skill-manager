@@ -1,12 +1,7 @@
 import fs from 'fs-extra';
 import chalk from 'chalk';
 import { listPacks, loadPack, type PackSkillRef } from '../core/packs.js';
-import {
-  getSourceEntry,
-  addSourceEntry,
-  updateSourceEntry,
-  deriveSourceName,
-} from '../core/sources.js';
+import { getSourceEntry, addSourceEntry, updateSourceEntry, deriveSourceName } from '../core/sources.js';
 import { sourceRepoDir } from '../fs/paths.js';
 import { cloneOrPull, cloneOrPullWithStatus, normalizeRemoteUrl } from '../sources/git.js';
 import { scanSourceRepo } from '../sources/scanner.js';
@@ -50,7 +45,11 @@ export async function packListCommand(opts: { json?: boolean }): Promise<void> {
 export async function packInstallCommand(name: string, opts: { dryRun?: boolean }): Promise<void> {
   const pack = await loadPack(name);
 
-  console.log(chalk.bold(`\nInstalling pack "${pack.displayName}" (${pack.skills.length} skills from ${pack.repos.length} repos)\n`));
+  console.log(
+    chalk.bold(
+      `\nInstalling pack "${pack.displayName}" (${pack.skills.length} skills from ${pack.repos.length} repos)\n`,
+    ),
+  );
 
   // Step 1: Ensure all repos are cloned/synced and scan for skills
   const allRemoteSkills: RemoteSkill[] = [];
@@ -75,10 +74,12 @@ export async function packInstallCommand(name: string, opts: { dryRun?: boolean 
 
     // If a source with the same name exists but points to a different repo, skip
     if (existing && normalizeRemoteUrl(existing.url) !== normalizeRemoteUrl(repo)) {
-      console.log(chalk.yellow(
-        `  ⚠ Source "${repoName}" already exists with a different URL (${existing.url}). ` +
-        `Skipping pack repo ${repo}. Remove the existing source first to resolve.`,
-      ));
+      console.log(
+        chalk.yellow(
+          `  ⚠ Source "${repoName}" already exists with a different URL (${existing.url}). ` +
+            `Skipping pack repo ${repo}. Remove the existing source first to resolve.`,
+        ),
+      );
       continue;
     }
 
@@ -116,7 +117,11 @@ export async function packInstallCommand(name: string, opts: { dryRun?: boolean 
   }
 
   if (opts.dryRun && pendingRepos.length > 0) {
-    console.log(chalk.dim(`  Repos not yet cloned (would be cloned on install): ${pendingRepos.map(deriveSourceName).join(', ')}`));
+    console.log(
+      chalk.dim(
+        `  Repos not yet cloned (would be cloned on install): ${pendingRepos.map(deriveSourceName).join(', ')}`,
+      ),
+    );
   }
 
   // Step 2: Match pack skills against scanned skills

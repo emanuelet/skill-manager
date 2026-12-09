@@ -178,9 +178,7 @@ describe('matchSkillTriggers', () => {
 
     const suggestions = await matchSkillTriggers({ files: [], dirs: [], languages: [] }, await listSkills());
 
-    expect(suggestions).toMatchObject([
-      { slug: 'generic-helper', confidence: 'low', matchedTriggers: ['always'] },
-    ]);
+    expect(suggestions).toMatchObject([{ slug: 'generic-helper', confidence: 'low', matchedTriggers: ['always'] }]);
   });
 
   it('marks skill as not deployed when only deployed to one of two target tools', async () => {
@@ -206,10 +204,7 @@ describe('matchSkillTriggers', () => {
     });
 
     const skills = await listSkills();
-    const suggestions = await matchSkillTriggers(
-      { files: ['package.json'], dirs: [], languages: [] },
-      skills,
-    );
+    const suggestions = await matchSkillTriggers({ files: ['package.json'], dirs: [], languages: [] }, skills);
 
     expect(suggestions).toHaveLength(1);
     expect(suggestions[0].isDeployed).toBe(false);
@@ -247,10 +242,7 @@ describe('matchSkillTriggers', () => {
     });
 
     const skills = await listSkills();
-    const suggestions = await matchSkillTriggers(
-      { files: ['package.json'], dirs: [], languages: [] },
-      skills,
-    );
+    const suggestions = await matchSkillTriggers({ files: ['package.json'], dirs: [], languages: [] }, skills);
 
     expect(suggestions).toHaveLength(1);
     expect(suggestions[0].isDeployed).toBe(true);
@@ -263,11 +255,15 @@ describe('matchSkillTriggers', () => {
     resetStateCache();
 
     // This skill only targets cc (codex is 'none')
-    await createTestSkill('cc-only-skill', {
-      name: 'CC Only',
-      description: 'Only deploys to cc',
-      triggers: { files: ['package.json'] },
-    }, { deployAs: { cc: 'legacy-command', codex: 'none' } });
+    await createTestSkill(
+      'cc-only-skill',
+      {
+        name: 'CC Only',
+        description: 'Only deploys to cc',
+        triggers: { files: ['package.json'] },
+      },
+      { deployAs: { cc: 'legacy-command', codex: 'none' } },
+    );
 
     await addLinkRecord({
       slug: 'cc-only-skill',
@@ -279,10 +275,7 @@ describe('matchSkillTriggers', () => {
     });
 
     const skills = await listSkills();
-    const suggestions = await matchSkillTriggers(
-      { files: ['package.json'], dirs: [], languages: [] },
-      skills,
-    );
+    const suggestions = await matchSkillTriggers({ files: ['package.json'], dirs: [], languages: [] }, skills);
 
     expect(suggestions).toHaveLength(1);
     expect(suggestions[0].isDeployed).toBe(true);

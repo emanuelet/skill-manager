@@ -37,11 +37,14 @@ describe('useSkills', () => {
     const { lastFrame, unmount } = render(<Wrapper />);
 
     // Wait for async load
-    await vi.waitFor(() => {
-      expect(lastFrame()).toContain('done:1');
-    }, { timeout: 5000 });
+    await vi.waitFor(
+      () => {
+        expect(lastFrame()).toContain('done:1');
+        expect(resolved).not.toBeNull();
+      },
+      { timeout: 5000 },
+    );
 
-    expect(resolved).not.toBeNull();
     expect(resolved!.skills).toHaveLength(1);
     expect(resolved!.skills[0].slug).toBe('hook-skill');
     expect(resolved!.error).toBeNull();
@@ -59,9 +62,12 @@ describe('useSkills', () => {
 
     const { lastFrame, unmount } = render(<Wrapper />);
 
-    await vi.waitFor(() => {
-      expect(lastFrame()).toContain('done:0');
-    }, { timeout: 5000 });
+    await vi.waitFor(
+      () => {
+        expect(lastFrame()).toContain('done:0');
+      },
+      { timeout: 5000 },
+    );
 
     unmount();
   });
@@ -83,9 +89,12 @@ describe('useSkills', () => {
 
     const { lastFrame, unmount } = render(<Wrapper />);
 
-    await vi.waitFor(() => {
-      expect(lastFrame()).toContain('done:0');
-    }, { timeout: 5000 });
+    await vi.waitFor(
+      () => {
+        expect(lastFrame()).toContain('done:0');
+      },
+      { timeout: 5000 },
+    );
 
     // Create a skill and trigger refresh
     await createTestSkill('added-later', { name: 'Added Later', description: 'Created after mount' });
@@ -94,9 +103,12 @@ describe('useSkills', () => {
     // Call refresh
     await refreshFn!();
 
-    await vi.waitFor(() => {
-      expect(lastFrame()).toContain('done:1');
-    }, { timeout: 5000 });
+    await vi.waitFor(
+      () => {
+        expect(lastFrame()).toContain('done:1');
+      },
+      { timeout: 5000 },
+    );
 
     unmount();
   });

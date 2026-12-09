@@ -65,13 +65,16 @@ export async function handleSessionStart(input: HookInput): Promise<HookResult> 
         if (s === 'user') return true;
         return l.projectRoot === projectRoot;
       });
-      const linksHealthy = links.length > 0 && (
-        await Promise.all(links.map((l) => fs.pathExists(l.linkPath)))
-      ).every(Boolean);
+      const linksHealthy =
+        links.length > 0 && (await Promise.all(links.map((l) => fs.pathExists(l.linkPath)))).every(Boolean);
 
       if (linksHealthy) {
         alreadyActive.push(suggestion.slug);
-        try { await recordUsage(suggestion.slug); } catch { /* non-critical */ }
+        try {
+          await recordUsage(suggestion.slug);
+        } catch {
+          /* non-critical */
+        }
         continue;
       }
       // Links are stale — fall through to deploy path for repair
@@ -136,7 +139,11 @@ export async function handleSessionStart(input: HookInput): Promise<HookResult> 
       if (deployedCount > 0) {
         deployed.push(suggestion.slug);
         // Record usage only after successful deployment
-        try { await recordUsage(suggestion.slug); } catch { /* non-critical */ }
+        try {
+          await recordUsage(suggestion.slug);
+        } catch {
+          /* non-critical */
+        }
       }
     } catch {
       // Non-critical — skip skills that fail to deploy

@@ -16,9 +16,7 @@ export async function createTestSkill(
     lastDeployed?: string;
   },
 ): Promise<void> {
-  const { skillDir, skillFile, skillMetaFile } = await import(
-    '../../src/fs/paths.js'
-  );
+  const { skillDir, skillFile, skillMetaFile } = await import('../../src/fs/paths.js');
   await fs.ensureDir(skillDir(slug));
 
   let yaml = '---\n';

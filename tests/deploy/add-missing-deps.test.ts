@@ -16,15 +16,14 @@ afterEach(async () => {
 
 async function createTestSkill(
   slug: string,
-  opts?: { deployAs?: { cc?: string; codex?: string }; depends?: string[] }
+  opts?: { deployAs?: { cc?: string; codex?: string }; depends?: string[] },
 ) {
   const skillsDir = path.join(tmp.smHome, 'skills', slug);
   await fs.ensureDir(skillsDir);
 
   const depends = opts?.depends ?? [];
-  const frontmatter = depends.length > 0
-    ? `---\nname: ${slug}\ndepends: [${depends.join(', ')}]\n---\n`
-    : `---\nname: ${slug}\n---\n`;
+  const frontmatter =
+    depends.length > 0 ? `---\nname: ${slug}\ndepends: [${depends.join(', ')}]\n---\n` : `---\nname: ${slug}\n---\n`;
 
   await fs.writeFile(path.join(skillsDir, 'SKILL.md'), `${frontmatter}Content`);
   await fs.writeJson(path.join(skillsDir, '.sm-meta.json'), {

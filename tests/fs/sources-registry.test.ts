@@ -70,7 +70,8 @@ describe('addSourceEntry', () => {
 
 describe('removeSourceEntry', () => {
   it('removes correct entry', async () => {
-    const { addSourceEntry, removeSourceEntry, loadSourcesRegistry, resetSourcesCache } = await import('../../src/core/sources.js');
+    const { addSourceEntry, removeSourceEntry, loadSourcesRegistry, resetSourcesCache } =
+      await import('../../src/core/sources.js');
     resetSourcesCache();
 
     await addSourceEntry({
@@ -123,7 +124,8 @@ describe('getSourceEntry', () => {
 
 describe('updateSourceEntry', () => {
   it('updates fields on existing entry', async () => {
-    const { addSourceEntry, updateSourceEntry, getSourceEntry, resetSourcesCache } = await import('../../src/core/sources.js');
+    const { addSourceEntry, updateSourceEntry, getSourceEntry, resetSourcesCache } =
+      await import('../../src/core/sources.js');
     resetSourcesCache();
 
     await addSourceEntry({

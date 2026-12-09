@@ -14,9 +14,7 @@ export interface BackupInfo {
 /**
  * Create a timestamped backup of given directories.
  */
-export async function createBackup(
-  sourceDirs: Array<{ label: string; path: string }>,
-): Promise<BackupInfo> {
+export async function createBackup(sourceDirs: Array<{ label: string; path: string }>): Promise<BackupInfo> {
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
   const bDir = backupDir(timestamp);
   await fs.ensureDir(bDir);

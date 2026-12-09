@@ -36,9 +36,11 @@ function makeFacts(overrides: Partial<ProjectFacts> = {}): ProjectFacts {
 describe('inferProjectMeta', () => {
   describe('projectName', () => {
     it('uses package.json name', () => {
-      const meta = inferProjectMeta(makeFacts({
-        packageJson: { name: 'my-app' },
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          packageJson: { name: 'my-app' },
+        }),
+      );
       expect(meta.projectName).toBe('my-app');
     });
 
@@ -56,23 +58,29 @@ describe('inferProjectMeta', () => {
 
   describe('oneLiner', () => {
     it('uses package.json description', () => {
-      const meta = inferProjectMeta(makeFacts({
-        packageJson: { description: 'A cool tool' },
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          packageJson: { description: 'A cool tool' },
+        }),
+      );
       expect(meta.oneLiner).toBe('A cool tool');
     });
 
     it('extracts from README non-heading line', () => {
-      const meta = inferProjectMeta(makeFacts({
-        readmeHead: ['# Title', '', 'This is the description.', 'More text.'],
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          readmeHead: ['# Title', '', 'This is the description.', 'More text.'],
+        }),
+      );
       expect(meta.oneLiner).toBe('This is the description.');
     });
 
     it('skips badge lines in README', () => {
-      const meta = inferProjectMeta(makeFacts({
-        readmeHead: ['# Title', '![badge](url)', 'Real description here.'],
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          readmeHead: ['# Title', '![badge](url)', 'Real description here.'],
+        }),
+      );
       expect(meta.oneLiner).toBe('Real description here.');
     });
 
@@ -84,29 +92,35 @@ describe('inferProjectMeta', () => {
 
   describe('stack', () => {
     it('detects languages', () => {
-      const meta = inferProjectMeta(makeFacts({
-        languages: ['typescript', 'python'],
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          languages: ['typescript', 'python'],
+        }),
+      );
       expect(meta.stack).toContain('TypeScript');
       expect(meta.stack).toContain('Python');
     });
 
     it('detects dependencies', () => {
-      const meta = inferProjectMeta(makeFacts({
-        packageJson: {
-          dependencies: { react: '^18', express: '^4' },
-        },
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          packageJson: {
+            dependencies: { react: '^18', express: '^4' },
+          },
+        }),
+      );
       expect(meta.stack).toContain('React');
       expect(meta.stack).toContain('Express');
     });
 
     it('includes devDependencies', () => {
-      const meta = inferProjectMeta(makeFacts({
-        packageJson: {
-          devDependencies: { vitest: '^1', tsup: '^8' },
-        },
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          packageJson: {
+            devDependencies: { vitest: '^1', tsup: '^8' },
+          },
+        }),
+      );
       expect(meta.stack).toContain('tsup');
     });
   });
@@ -132,9 +146,11 @@ describe('inferProjectMeta', () => {
 
   describe('isEsm', () => {
     it('true when type is module', () => {
-      const meta = inferProjectMeta(makeFacts({
-        packageJson: { type: 'module' },
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          packageJson: { type: 'module' },
+        }),
+      );
       expect(meta.isEsm).toBe(true);
     });
 
@@ -146,29 +162,30 @@ describe('inferProjectMeta', () => {
 
   describe('commands', () => {
     it('maps scripts with package manager prefix', () => {
-      const meta = inferProjectMeta(makeFacts({
-        packageJson: { scripts: { build: 'tsc', test: 'vitest' } },
-        lockfileType: 'pnpm',
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          packageJson: { scripts: { build: 'tsc', test: 'vitest' } },
+          lockfileType: 'pnpm',
+        }),
+      );
       const buildCmd = meta.commands.find((c) => c.name === 'build');
       expect(buildCmd?.command).toBe('pnpm build');
     });
 
     it('uses npm run prefix for npm', () => {
-      const meta = inferProjectMeta(makeFacts({
-        packageJson: { scripts: { build: 'tsc' } },
-        lockfileType: 'npm',
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          packageJson: { scripts: { build: 'tsc' } },
+          lockfileType: 'npm',
+        }),
+      );
       const buildCmd = meta.commands.find((c) => c.name === 'build');
       expect(buildCmd?.command).toBe('npm run build');
     });
 
     it('applies config command overrides', () => {
       const config: GenerateConfig = { commands: { build: 'make build' } };
-      const meta = inferProjectMeta(
-        makeFacts({ packageJson: { scripts: { build: 'tsc' } } }),
-        config,
-      );
+      const meta = inferProjectMeta(makeFacts({ packageJson: { scripts: { build: 'tsc' } } }), config);
       const buildCmd = meta.commands.find((c) => c.name === 'build');
       expect(buildCmd?.command).toBe('make build');
     });
@@ -181,11 +198,13 @@ describe('inferProjectMeta', () => {
     });
 
     it('sorts by priority', () => {
-      const meta = inferProjectMeta(makeFacts({
-        packageJson: {
-          scripts: { lint: 'eslint', build: 'tsc', test: 'vitest', dev: 'vite' },
-        },
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          packageJson: {
+            scripts: { lint: 'eslint', build: 'tsc', test: 'vitest', dev: 'vite' },
+          },
+        }),
+      );
       const names = meta.commands.map((c) => c.name);
       expect(names.indexOf('build')).toBeLessThan(names.indexOf('test'));
       expect(names.indexOf('dev')).toBeLessThan(names.indexOf('lint'));
@@ -194,17 +213,21 @@ describe('inferProjectMeta', () => {
 
   describe('architecture', () => {
     it('maps known dirs', () => {
-      const meta = inferProjectMeta(makeFacts({
-        dirs: ['src', 'tests', 'docs'],
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          dirs: ['src', 'tests', 'docs'],
+        }),
+      );
       expect(meta.architecture).toContainEqual({ path: 'src/', purpose: 'Source code' });
       expect(meta.architecture).toContainEqual({ path: 'tests/', purpose: 'Tests' });
     });
 
     it('skips hidden dirs', () => {
-      const meta = inferProjectMeta(makeFacts({
-        dirs: ['.github', 'src'],
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          dirs: ['.github', 'src'],
+        }),
+      );
       expect(meta.architecture.find((a) => a.path === '.github/')).toBeUndefined();
     });
 
@@ -215,9 +238,11 @@ describe('inferProjectMeta', () => {
     });
 
     it('adds src subdirs', () => {
-      const meta = inferProjectMeta(makeFacts({
-        dirs: ['src', 'src/core', 'src/utils'],
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          dirs: ['src', 'src/core', 'src/utils'],
+        }),
+      );
       expect(meta.architecture).toContainEqual({ path: 'src/core/', purpose: 'Core business logic' });
       expect(meta.architecture).toContainEqual({ path: 'src/utils/', purpose: 'Utility functions' });
     });
@@ -225,27 +250,33 @@ describe('inferProjectMeta', () => {
 
   describe('conventions', () => {
     it('detects ESM', () => {
-      const meta = inferProjectMeta(makeFacts({
-        packageJson: { type: 'module' },
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          packageJson: { type: 'module' },
+        }),
+      );
       expect(meta.conventions).toContain('ESM-only (`"type": "module"`)');
     });
 
     it('detects strict mode', () => {
-      const meta = inferProjectMeta(makeFacts({
-        tsconfig: { compilerOptions: { strict: true } },
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          tsconfig: { compilerOptions: { strict: true } },
+        }),
+      );
       expect(meta.conventions).toContain('TypeScript strict mode enabled');
     });
 
     it('detects eslint/prettier', () => {
-      const meta = inferProjectMeta(makeFacts({
-        presenceFlags: {
-          ...makeFacts().presenceFlags,
-          eslint: true,
-          prettier: true,
-        },
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          presenceFlags: {
+            ...makeFacts().presenceFlags,
+            eslint: true,
+            prettier: true,
+          },
+        }),
+      );
       expect(meta.conventions).toContain('ESLint for linting');
       expect(meta.conventions).toContain('Prettier for formatting');
     });
@@ -259,9 +290,11 @@ describe('inferProjectMeta', () => {
 
   describe('safetyRules', () => {
     it('warns about .env', () => {
-      const meta = inferProjectMeta(makeFacts({
-        presenceFlags: { ...makeFacts().presenceFlags, envExample: true },
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          presenceFlags: { ...makeFacts().presenceFlags, envExample: true },
+        }),
+      );
       expect(meta.safetyRules.some((r) => r.includes('.env'))).toBe(true);
     });
 
@@ -271,34 +304,42 @@ describe('inferProjectMeta', () => {
     });
 
     it('warns about git hooks', () => {
-      const meta = inferProjectMeta(makeFacts({
-        presenceFlags: { ...makeFacts().presenceFlags, husky: true },
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          presenceFlags: { ...makeFacts().presenceFlags, husky: true },
+        }),
+      );
       expect(meta.safetyRules.some((r) => r.includes('--no-verify'))).toBe(true);
     });
   });
 
   describe('testInfo', () => {
     it('detects vitest', () => {
-      const meta = inferProjectMeta(makeFacts({
-        presenceFlags: { ...makeFacts().presenceFlags, vitest: true },
-        files: ['vitest.config.ts'],
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          presenceFlags: { ...makeFacts().presenceFlags, vitest: true },
+          files: ['vitest.config.ts'],
+        }),
+      );
       expect(meta.testInfo.framework).toBe('Vitest');
       expect(meta.testInfo.configFile).toBe('vitest.config.ts');
     });
 
     it('detects jest', () => {
-      const meta = inferProjectMeta(makeFacts({
-        presenceFlags: { ...makeFacts().presenceFlags, jest: true },
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          presenceFlags: { ...makeFacts().presenceFlags, jest: true },
+        }),
+      );
       expect(meta.testInfo.framework).toBe('Jest');
     });
 
     it('detects test dirs', () => {
-      const meta = inferProjectMeta(makeFacts({
-        dirs: ['tests', 'e2e', 'src'],
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          dirs: ['tests', 'e2e', 'src'],
+        }),
+      );
       expect(meta.testInfo.dirs).toContain('tests');
       expect(meta.testInfo.dirs).toContain('e2e');
     });
@@ -306,24 +347,30 @@ describe('inferProjectMeta', () => {
 
   describe('gotchas', () => {
     it('warns about ESM + TypeScript extensions', () => {
-      const meta = inferProjectMeta(makeFacts({
-        packageJson: { type: 'module' },
-        languages: ['typescript'],
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          packageJson: { type: 'module' },
+          languages: ['typescript'],
+        }),
+      );
       expect(meta.gotchas.some((g) => g.includes('`.js` extensions'))).toBe(true);
     });
 
     it('warns about monorepo', () => {
-      const meta = inferProjectMeta(makeFacts({
-        presenceFlags: { ...makeFacts().presenceFlags, turbo: true },
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          presenceFlags: { ...makeFacts().presenceFlags, turbo: true },
+        }),
+      );
       expect(meta.gotchas.some((g) => g.includes('Monorepo'))).toBe(true);
     });
 
     it('notes Node.js version', () => {
-      const meta = inferProjectMeta(makeFacts({
-        packageJson: { engines: { node: '>=20' } },
-      }));
+      const meta = inferProjectMeta(
+        makeFacts({
+          packageJson: { engines: { node: '>=20' } },
+        }),
+      );
       expect(meta.gotchas.some((g) => g.includes('Node.js >=20'))).toBe(true);
     });
 

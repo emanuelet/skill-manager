@@ -19,12 +19,15 @@ async function createTestSkill(slug: string): Promise<void> {
   const dir = path.join(SM_SKILLS_DIR, slug);
   await fs.ensureDir(dir);
 
-  await fs.writeFile(path.join(dir, 'SKILL.md'), `---
+  await fs.writeFile(
+    path.join(dir, 'SKILL.md'),
+    `---
 name: ${slug}
 description: Test skill
 ---
 # ${slug} content
-`);
+`,
+  );
 
   await fs.writeJson(path.join(dir, '.sm-meta.json'), {
     format: 'skill',

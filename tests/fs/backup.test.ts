@@ -77,8 +77,6 @@ describe('restoreBackup', () => {
   it('throws for nonexistent backup', async () => {
     const { restoreBackup } = await import('../../src/fs/backup.js');
 
-    await expect(
-      restoreBackup('nonexistent-id', { test: '/tmp/restore' }),
-    ).rejects.toThrow('Backup not found');
+    await expect(restoreBackup('nonexistent-id', { test: '/tmp/restore' })).rejects.toThrow('Backup not found');
   });
 });

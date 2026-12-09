@@ -258,7 +258,11 @@ const buildToolSpecific: SectionBuilder = (_meta, target, mode) => {
     }
   }
 
-  return { name: 'tool-specific', title: target === 'claude-md' ? 'Claude Code Notes' : 'Codex Notes', content: lines.join('\n') };
+  return {
+    name: 'tool-specific',
+    title: target === 'claude-md' ? 'Claude Code Notes' : 'Codex Notes',
+    content: lines.join('\n'),
+  };
 };
 
 // ─── Registry ────────────────────────────────────────────────

@@ -30,11 +30,7 @@ export interface DeployResult {
 /**
  * Deploy a skill to the specified tool using its configured deploy format.
  */
-export async function deploy(
-  slug: string,
-  tool: ToolName,
-  formatOverride?: DeployFormat,
-): Promise<DeployResult> {
+export async function deploy(slug: string, tool: ToolName, formatOverride?: DeployFormat): Promise<DeployResult> {
   const meta = await readMeta(slug);
   const format = formatOverride ?? getFormat(meta.deployAs, tool);
 
@@ -119,11 +115,7 @@ export async function deploy(
 /**
  * Undeploy a skill from the specified tool.
  */
-export async function undeploy(
-  slug: string,
-  tool: ToolName,
-  formatOverride?: DeployFormat,
-): Promise<DeployResult> {
+export async function undeploy(slug: string, tool: ToolName, formatOverride?: DeployFormat): Promise<DeployResult> {
   const meta = await readMeta(slug);
 
   // Look up the actual recorded link from state first — its format takes priority
@@ -147,7 +139,9 @@ export async function undeploy(
       // Use directory from recorded link path if available, otherwise compute from constants
       const targetDir = existingRecord
         ? path.dirname(existingRecord.linkPath)
-        : (tool === 'cc' ? CC_SKILLS_DIR : AGENTS_SKILLS_DIR);
+        : tool === 'cc'
+          ? CC_SKILLS_DIR
+          : AGENTS_SKILLS_DIR;
       removed = await undeploySkill(slug, targetDir);
       break;
     }
@@ -177,11 +171,7 @@ export async function undeploy(
 /**
  * Deploy a skill to a project-level directory with state tracking.
  */
-export async function deployToProject(
-  slug: string,
-  tool: ToolName,
-  rawProjectRoot: string,
-): Promise<DeployResult> {
+export async function deployToProject(slug: string, tool: ToolName, rawProjectRoot: string): Promise<DeployResult> {
   const projectRoot = resolveProjectRoot(rawProjectRoot);
   const projectDir = projectDeployTargetDir(tool, projectRoot);
 
@@ -229,11 +219,7 @@ export async function deployToProject(
 /**
  * Undeploy a skill from a project-level directory.
  */
-export async function undeployProject(
-  slug: string,
-  tool: ToolName,
-  rawProjectRoot: string,
-): Promise<DeployResult> {
+export async function undeployProject(slug: string, tool: ToolName, rawProjectRoot: string): Promise<DeployResult> {
   const projectRoot = resolveProjectRoot(rawProjectRoot);
   const projectDir = projectDeployTargetDir(tool, projectRoot);
   const removed = await undeploySkill(slug, projectDir);

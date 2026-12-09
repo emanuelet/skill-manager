@@ -2,9 +2,7 @@ import { UsageError } from '../utils/errors.js';
 
 // --- Types ---
 
-export type InstallTarget =
-  | { type: 'manifest' }
-  | { type: 'source'; url: string; slugs: string[] };
+export type InstallTarget = { type: 'manifest' } | { type: 'source'; url: string; slugs: string[] };
 
 // --- Predicates ---
 
@@ -93,8 +91,7 @@ export function parseExternalCommand(args: string[]): { repo: string; slugs: str
 
   if (remaining.length === 0) {
     throw new UsageError(
-      'Could not find a repository reference in the command. ' +
-      'Expected a GitHub shorthand (user/repo) or URL.',
+      'Could not find a repository reference in the command. ' + 'Expected a GitHub shorthand (user/repo) or URL.',
     );
   }
 
@@ -102,8 +99,7 @@ export function parseExternalCommand(args: string[]): { repo: string; slugs: str
   const repoIndex = remaining.findIndex((t) => isGitHubShorthand(t) || isSourceUrl(t));
   if (repoIndex === -1) {
     throw new UsageError(
-      'Could not find a repository reference in the command. ' +
-      'Expected a GitHub shorthand (user/repo) or URL.',
+      'Could not find a repository reference in the command. ' + 'Expected a GitHub shorthand (user/repo) or URL.',
     );
   }
 
@@ -157,8 +153,8 @@ export function resolveInstallTarget(args: string[]): InstallTarget {
 
   throw new UsageError(
     `Unrecognized install argument: "${first}". ` +
-    'Use a GitHub shorthand (user/repo), a git URL (https://...), ' +
-    'or paste an install command (npx ...).',
+      'Use a GitHub shorthand (user/repo), a git URL (https://...), ' +
+      'or paste an install command (npx ...).',
   );
 }
 

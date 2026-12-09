@@ -136,7 +136,8 @@ export async function collectAgentUsage(db: Database): Promise<CollectorStatus[]
       const incremental = columns.some((column) => column.name === 'time_updated');
       const cursorKey = `opencode:${openCodeDb}`;
       const stored = db.prepare('SELECT value FROM usage_settings WHERE key = ?').get(cursorKey) as
-        { value: string } | undefined;
+        | { value: string }
+        | undefined;
       const cursor = stored
         ? (JSON.parse(stored.value) as { identity: string; watermark: number; fullScanAt: number })
         : undefined;

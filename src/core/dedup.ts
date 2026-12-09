@@ -70,12 +70,7 @@ function pickCanonical(files: ScannedFile[]): ScannedFile {
   return files.sort((a, b) => (priority[a.source] ?? 99) - (priority[b.source] ?? 99))[0];
 }
 
-export function buildScannedFile(
-  filePath: string,
-  source: string,
-  slug: string,
-  content: string
-): ScannedFile {
+export function buildScannedFile(filePath: string, source: string, slug: string, content: string): ScannedFile {
   return {
     path: filePath,
     source,

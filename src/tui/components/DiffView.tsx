@@ -41,9 +41,7 @@ export function DiffView({ skillName, hunks, scrollOffset, maxHeight }: DiffView
     <Box flexDirection="column">
       <Divider label={skillName} rightLabel="Local \u2192 Remote" />
 
-      {linesAbove > 0 && (
-        <Text color={colors.dim}>  \u25B4 {linesAbove} lines above</Text>
-      )}
+      {linesAbove > 0 && <Text color={colors.dim}> \u25B4 {linesAbove} lines above</Text>}
 
       <Box flexDirection="column">
         {slice.map((line, i) => (
@@ -53,15 +51,15 @@ export function DiffView({ skillName, hunks, scrollOffset, maxHeight }: DiffView
         ))}
       </Box>
 
-      {linesBelow > 0 && (
-        <Text color={colors.dim}>  \u25BE {linesBelow} lines below</Text>
-      )}
+      {linesBelow > 0 && <Text color={colors.dim}> \u25BE {linesBelow} lines below</Text>}
 
-      <HelpBar bindings={[
-        { key: 'j/k', action: 'scroll' },
-        { key: 'y', action: 'accept update' },
-        { key: 'Esc', action: 'back' },
-      ]} />
+      <HelpBar
+        bindings={[
+          { key: 'j/k', action: 'scroll' },
+          { key: 'y', action: 'accept update' },
+          { key: 'Esc', action: 'back' },
+        ]}
+      />
     </Box>
   );
 }

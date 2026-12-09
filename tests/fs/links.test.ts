@@ -141,10 +141,7 @@ describe('validateLink', () => {
   it('reports missing when symlink does not exist', async () => {
     const { validateLink } = await import('../../src/fs/links.js');
 
-    const status = await validateLink(
-      path.join(tmp.home, 'nope'),
-      path.join(tmp.home, 'target'),
-    );
+    const status = await validateLink(path.join(tmp.home, 'nope'), path.join(tmp.home, 'target'));
     expect(status.health).toBe('missing');
   });
 

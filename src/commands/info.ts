@@ -22,7 +22,9 @@ export async function infoCommand(name: string): Promise<void> {
   console.log(`    Slug:     ${skill.slug}`);
   console.log(`    Format:   ${skill.meta.format}`);
   console.log(`    Tags:     ${skill.tags.join(', ') || chalk.dim('none')}`);
-  console.log(`    Source:    ${skill.meta.source.type}${skill.meta.source.importedFrom ? ` (${skill.meta.source.importedFrom})` : ''}`);
+  console.log(
+    `    Source:    ${skill.meta.source.type}${skill.meta.source.importedFrom ? ` (${skill.meta.source.importedFrom})` : ''}`,
+  );
   if (skill.meta.originalFormat) {
     console.log(`    Original: ${skill.meta.originalFormat}`);
   }
@@ -79,9 +81,7 @@ export async function infoCommand(name: string): Promise<void> {
             ? chalk.red('●')
             : chalk.yellow('●');
       const scope = link.scope ?? 'user';
-      const scopeLabel = scope === 'project'
-        ? `project: ${path.basename(link.projectRoot ?? '')}`
-        : 'user';
+      const scopeLabel = scope === 'project' ? `project: ${path.basename(link.projectRoot ?? '')}` : 'user';
       console.log(`    ${health} ${link.tool} (${link.format}) [${scopeLabel}]: ${link.linkPath}`);
     }
   }

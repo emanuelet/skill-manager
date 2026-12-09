@@ -1,12 +1,5 @@
 import path from 'path';
-import type {
-  ProjectFacts,
-  ProjectMeta,
-  CommandInfo,
-  ArchEntry,
-  TestInfo,
-  GenerateConfig,
-} from './types.js';
+import type { ProjectFacts, ProjectMeta, CommandInfo, ArchEntry, TestInfo, GenerateConfig } from './types.js';
 
 /**
  * Pure function: infer structured metadata from raw project facts.

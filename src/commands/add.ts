@@ -28,7 +28,7 @@ export async function addCommand(name: string, opts: AddOptions): Promise<number
   // Filter to tools where the target skill actually has a deploy format
   const meta = await readMeta(name);
   const tools = isProject
-    ? requestedTools  // Project scope always uses 'skill' format
+    ? requestedTools // Project scope always uses 'skill' format
     : requestedTools.filter((tool) => {
         const format = tool === 'cc' ? meta.deployAs.cc : meta.deployAs.agents;
         return format !== 'none';
@@ -56,20 +56,18 @@ export async function addCommand(name: string, opts: AddOptions): Promise<number
       if (dep === name) continue;
       for (const tool of tools) {
         if (failedTools.has(tool)) continue;
-        const scopeOpts = isProject
-          ? { scope: 'project' as const, projectRoot }
-          : { scope: 'user' as const };
+        const scopeOpts = isProject ? { scope: 'project' as const, projectRoot } : { scope: 'user' as const };
         const existing = await getLinkRecords(dep, scopeOpts);
         const alreadyDeployed = existing.some((r) => r.tool === tool);
         if (!alreadyDeployed) {
-          const result = isProject
-            ? await deployToProject(dep, tool, projectRoot!)
-            : await deploy(dep, tool);
+          const result = isProject ? await deployToProject(dep, tool, projectRoot!) : await deploy(dep, tool);
           if (result.action === 'deployed') {
             const scopeLabel = isProject ? 'project' : result.format;
             console.log(chalk.green(`✓ Deployed dependency: ${dep} to ${tool} (${scopeLabel})`));
           } else if (result.action === 'skipped') {
-            console.log(chalk.yellow(`⚠ Dependency ${dep} has no deploy format for ${tool} — skipping ${name} for ${tool}`));
+            console.log(
+              chalk.yellow(`⚠ Dependency ${dep} has no deploy format for ${tool} — skipping ${name} for ${tool}`),
+            );
             failedTools.add(tool);
           }
         }
@@ -86,9 +84,7 @@ export async function addCommand(name: string, opts: AddOptions): Promise<number
     if (failedTools.has(tool)) {
       continue;
     }
-    const result = isProject
-      ? await deployToProject(name, tool, projectRoot!)
-      : await deploy(name, tool);
+    const result = isProject ? await deployToProject(name, tool, projectRoot!) : await deploy(name, tool);
     if (result.action === 'deployed') {
       const scopeLabel = isProject ? 'project' : result.format;
       console.log(chalk.green(`✓ Deployed ${name} to ${tool} (${scopeLabel})`));

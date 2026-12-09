@@ -5,7 +5,7 @@ import { SmError } from '../utils/errors.js';
 
 const LinkRecordSchema = z.object({
   slug: z.string(),
-  tool: z.enum(['cc', 'agents', 'codex']).transform((tool) => tool === 'codex' ? 'agents' : tool),
+  tool: z.enum(['cc', 'agents', 'codex']).transform((tool) => (tool === 'codex' ? 'agents' : tool)),
   format: z.enum(['skill', 'legacy-command', 'legacy-prompt']),
   linkPath: z.string(),
   targetPath: z.string(),
@@ -43,7 +43,10 @@ export async function loadState(): Promise<State> {
     try {
       cachedState = StateSchema.parse(raw);
     } catch {
-      throw new SmError('State file has invalid format — delete ~/.skill-manager/state.json and re-import', 'STATE_INVALID');
+      throw new SmError(
+        'State file has invalid format — delete ~/.skill-manager/state.json and re-import',
+        'STATE_INVALID',
+      );
     }
   } else {
     cachedState = { version: 1, links: [] };
@@ -66,10 +69,13 @@ export async function addLinkRecord(record: LinkRecord): Promise<void> {
   const state = await loadState();
   const recordScope = record.scope ?? 'user';
   state.links = state.links.filter(
-    (l) => !((l.scope ?? 'user') === recordScope
-             && l.slug === record.slug
-             && l.tool === record.tool
-             && l.projectRoot === record.projectRoot)
+    (l) =>
+      !(
+        (l.scope ?? 'user') === recordScope &&
+        l.slug === record.slug &&
+        l.tool === record.tool &&
+        l.projectRoot === record.projectRoot
+      ),
   );
   state.links.push(record);
   await saveState(state);
@@ -84,10 +90,7 @@ export async function removeLinkRecord(
   const canonical = projectRoot ? resolveProjectRoot(projectRoot) : undefined;
   const state = await loadState();
   state.links = state.links.filter(
-    (l) => !((l.scope ?? 'user') === scope
-             && l.slug === slug
-             && l.tool === tool
-             && l.projectRoot === canonical)
+    (l) => !((l.scope ?? 'user') === scope && l.slug === slug && l.tool === tool && l.projectRoot === canonical),
   );
   await saveState(state);
 }

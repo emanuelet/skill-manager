@@ -25,11 +25,10 @@ export interface McpCommandResult {
 
 function setupClaudeCode(scope: string, smPath: string): boolean {
   try {
-    execFileSync(
-      'claude',
-      ['mcp', 'add', '--scope', scope, '--transport', 'stdio', 'sm-skills', '--', smPath, 'mcp'],
-      { stdio: 'pipe', encoding: 'utf-8' },
-    );
+    execFileSync('claude', ['mcp', 'add', '--scope', scope, '--transport', 'stdio', 'sm-skills', '--', smPath, 'mcp'], {
+      stdio: 'pipe',
+      encoding: 'utf-8',
+    });
     console.log(chalk.green(`\u2713 Registered sm-skills MCP server in Claude Code (${scope})`));
     return true;
   } catch (err) {
@@ -46,14 +45,20 @@ function setupClaudeCode(scope: string, smPath: string): boolean {
       console.log(`  Run: claude mcp add --scope ${scope} --transport stdio sm-skills -- ${smPath} mcp\n`);
       console.log('  Or add to your MCP config:\n');
     }
-    console.log(JSON.stringify({
-      mcpServers: {
-        'sm-skills': {
-          command: smPath,
-          args: ['mcp'],
+    console.log(
+      JSON.stringify(
+        {
+          mcpServers: {
+            'sm-skills': {
+              command: smPath,
+              args: ['mcp'],
+            },
+          },
         },
-      },
-    }, null, 2));
+        null,
+        2,
+      ),
+    );
     console.log();
     return false;
   }
@@ -61,17 +66,17 @@ function setupClaudeCode(scope: string, smPath: string): boolean {
 
 function setupCodex(scope: string, smPath: string): boolean | 'skipped' {
   if (scope !== 'user') {
-    console.log(chalk.yellow(`\u26a0 Codex CLI only supports user-scoped MCP servers (got "${scope}"). Use user scope instead:\n`));
+    console.log(
+      chalk.yellow(
+        `\u26a0 Codex CLI only supports user-scoped MCP servers (got "${scope}"). Use user scope instead:\n`,
+      ),
+    );
     console.log(`  sm mcp setup --tool codex --scope user\n`);
     return 'skipped';
   }
 
   try {
-    execFileSync(
-      'codex',
-      ['mcp', 'add', 'sm-skills', '--', smPath, 'mcp'],
-      { stdio: 'pipe', encoding: 'utf-8' },
-    );
+    execFileSync('codex', ['mcp', 'add', 'sm-skills', '--', smPath, 'mcp'], { stdio: 'pipe', encoding: 'utf-8' });
     console.log(chalk.green(`\u2713 Registered sm-skills MCP server in Codex CLI (user)`));
     return true;
   } catch {
@@ -107,11 +112,7 @@ export async function mcpSetupCommand(opts: McpSetupOptions): Promise<McpCommand
 
 function uninstallClaudeCode(scope: string): boolean {
   try {
-    execFileSync(
-      'claude',
-      ['mcp', 'remove', '--scope', scope, 'sm-skills'],
-      { stdio: 'pipe', encoding: 'utf-8' },
-    );
+    execFileSync('claude', ['mcp', 'remove', '--scope', scope, 'sm-skills'], { stdio: 'pipe', encoding: 'utf-8' });
     console.log(chalk.green(`\u2713 Removed sm-skills MCP server from Claude Code (${scope})`));
     return true;
   } catch (err) {
@@ -129,16 +130,14 @@ function uninstallClaudeCode(scope: string): boolean {
 
 function uninstallCodex(scope: string): boolean | 'skipped' {
   if (scope !== 'user') {
-    console.log(chalk.yellow(`\u26a0 Codex CLI only supports user-scoped MCP servers (got "${scope}"). Nothing to uninstall.`));
+    console.log(
+      chalk.yellow(`\u26a0 Codex CLI only supports user-scoped MCP servers (got "${scope}"). Nothing to uninstall.`),
+    );
     return 'skipped';
   }
 
   try {
-    execFileSync(
-      'codex',
-      ['mcp', 'remove', 'sm-skills'],
-      { stdio: 'pipe', encoding: 'utf-8' },
-    );
+    execFileSync('codex', ['mcp', 'remove', 'sm-skills'], { stdio: 'pipe', encoding: 'utf-8' });
     console.log(chalk.green(`\u2713 Removed sm-skills MCP server from Codex CLI`));
     return true;
   } catch {

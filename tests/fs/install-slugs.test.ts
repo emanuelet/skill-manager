@@ -126,9 +126,7 @@ describe('sourceAddCommand with slug filtering', () => {
     const { sourceAddCommand } = await import('../../src/commands/source.js');
     const { SourceError } = await import('../../src/utils/errors.js');
 
-    await expect(
-      sourceAddCommand(url, { install: true, slugs: ['nonexistent'] }),
-    ).rejects.toThrow(SourceError);
+    await expect(sourceAddCommand(url, { install: true, slugs: ['nonexistent'] })).rejects.toThrow(SourceError);
   });
 
   it('installs a nested skill by slug', async () => {

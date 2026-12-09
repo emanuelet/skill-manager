@@ -1,20 +1,10 @@
 import chalk from 'chalk';
-import {
-  listProfiles,
-  loadProfile,
-  saveProfile,
-  deleteProfile,
-  profileExists,
-  type Profile,
-} from '../core/profile.js';
+import { listProfiles, loadProfile, saveProfile, deleteProfile, profileExists, type Profile } from '../core/profile.js';
 import { listSlugs } from '../core/skill.js';
 import { deploy } from '../deploy/engine.js';
 import { UsageError } from '../utils/errors.js';
 
-export async function profileCommand(
-  action: string,
-  name?: string,
-): Promise<void> {
+export async function profileCommand(action: string, name?: string): Promise<void> {
   switch (action) {
     case 'list':
       return profileListAction();

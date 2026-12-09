@@ -129,41 +129,56 @@ export interface SectionBuildOptions {
 
 // ─── Generate config (.sm-generate.toml) ─────────────────────
 
-export const GenerateConfigSchema = z.object({
-  target: z.enum(['claude-md', 'agents-md', 'both']).optional(),
-  mode: z.enum(['inline', 'reference', 'summary']).optional(),
-  symlink: z.enum(['claude-to-agents', 'agents-to-claude', 'none']).optional(),
+export const GenerateConfigSchema = z
+  .object({
+    target: z.enum(['claude-md', 'agents-md', 'both']).optional(),
+    mode: z.enum(['inline', 'reference', 'summary']).optional(),
+    symlink: z.enum(['claude-to-agents', 'agents-to-claude', 'none']).optional(),
 
-  identity: z.object({
-    name: z.string().optional(),
-    description: z.string().optional(),
-  }).optional(),
+    identity: z
+      .object({
+        name: z.string().optional(),
+        description: z.string().optional(),
+      })
+      .optional(),
 
-  commands: z.object({
-    build: z.string().optional(),
-    test: z.string().optional(),
-    lint: z.string().optional(),
-    dev: z.string().optional(),
-    extras: z.record(z.string(), z.string()).optional(),
-  }).passthrough().optional(),
+    commands: z
+      .object({
+        build: z.string().optional(),
+        test: z.string().optional(),
+        lint: z.string().optional(),
+        dev: z.string().optional(),
+        extras: z.record(z.string(), z.string()).optional(),
+      })
+      .passthrough()
+      .optional(),
 
-  architecture: z.object({
-    exclude: z.array(z.string()).optional(),
-    extras: z.record(z.string(), z.string()).optional(),
-  }).optional(),
+    architecture: z
+      .object({
+        exclude: z.array(z.string()).optional(),
+        extras: z.record(z.string(), z.string()).optional(),
+      })
+      .optional(),
 
-  conventions: z.object({
-    extras: z.array(z.string()).optional(),
-  }).optional(),
+    conventions: z
+      .object({
+        extras: z.array(z.string()).optional(),
+      })
+      .optional(),
 
-  safety: z.object({
-    extras: z.array(z.string()).optional(),
-  }).optional(),
+    safety: z
+      .object({
+        extras: z.array(z.string()).optional(),
+      })
+      .optional(),
 
-  gotchas: z.object({
-    extras: z.array(z.string()).optional(),
-  }).optional(),
-}).passthrough();
+    gotchas: z
+      .object({
+        extras: z.array(z.string()).optional(),
+      })
+      .optional(),
+  })
+  .passthrough();
 
 export type GenerateConfig = z.infer<typeof GenerateConfigSchema>;
 

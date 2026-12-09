@@ -22,11 +22,13 @@ export interface SkillSuggestion {
   depends: string[];
 }
 
-export const TriggerSchema = z.object({
-  files: z.array(z.string()).default([]),
-  dirs: z.array(z.string()).default([]),
-  always: z.boolean().default(false),
-}).optional();
+export const TriggerSchema = z
+  .object({
+    files: z.array(z.string()).default([]),
+    dirs: z.array(z.string()).default([]),
+    always: z.boolean().default(false),
+  })
+  .optional();
 
 const EXT_TO_LANGUAGE: Record<string, string> = {
   '.ts': 'typescript',
@@ -64,9 +66,21 @@ export async function scanProjectSignals(projectRoot: string): Promise<ProjectSi
     onlyFiles: false,
     markDirectories: true,
     ignore: [
-      'node_modules/**', '.git/**', 'dist/**', 'build/**', '.next/**',
-      'target/**', '.venv/**', 'venv/**', '__pycache__/**', '.tox/**',
-      'coverage/**', '.cache/**', '.output/**', '.turbo/**', '.parcel-cache/**',
+      'node_modules/**',
+      '.git/**',
+      'dist/**',
+      'build/**',
+      '.next/**',
+      'target/**',
+      '.venv/**',
+      'venv/**',
+      '__pycache__/**',
+      '.tox/**',
+      'coverage/**',
+      '.cache/**',
+      '.output/**',
+      '.turbo/**',
+      '.parcel-cache/**',
     ],
     dot: true,
   });
@@ -101,7 +115,7 @@ export async function matchSkillTriggers(
   skills?: Skill[],
   projectRoot?: string,
 ): Promise<SkillSuggestion[]> {
-  const allSkills = skills ?? await listSkills();
+  const allSkills = skills ?? (await listSkills());
   const suggestions: SkillSuggestion[] = [];
 
   for (const skill of allSkills) {
@@ -155,9 +169,7 @@ export async function matchSkillTriggers(
         const targetTools: string[] = [];
         if (meta.deployAs.cc !== 'none') targetTools.push('cc');
         if (meta.deployAs.agents !== 'none') targetTools.push('agents');
-        isDeployed = targetTools.length > 0 && targetTools.every(
-          (tool) => userLinks.some((l) => l.tool === tool),
-        );
+        isDeployed = targetTools.length > 0 && targetTools.every((tool) => userLinks.some((l) => l.tool === tool));
       } catch {
         isDeployed = true;
       }

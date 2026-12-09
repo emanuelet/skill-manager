@@ -112,48 +112,31 @@ describe('parseEditorCommand', () => {
   });
 
   it('handles double-quoted path with spaces', () => {
-    expect(parseEditorCommand('"/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" --wait')).toEqual([
-      '/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code',
-      '--wait',
-    ]);
+    expect(parseEditorCommand('"/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" --wait')).toEqual(
+      ['/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code', '--wait'],
+    );
   });
 
   it('handles single-quoted path with spaces', () => {
-    expect(parseEditorCommand("'/usr/local/my editor/bin/edit' -w")).toEqual([
-      '/usr/local/my editor/bin/edit',
-      '-w',
-    ]);
+    expect(parseEditorCommand("'/usr/local/my editor/bin/edit' -w")).toEqual(['/usr/local/my editor/bin/edit', '-w']);
   });
 
   it('handles quoted arguments', () => {
-    expect(parseEditorCommand('nvim -c "set ft=markdown"')).toEqual([
-      'nvim',
-      '-c',
-      'set ft=markdown',
-    ]);
+    expect(parseEditorCommand('nvim -c "set ft=markdown"')).toEqual(['nvim', '-c', 'set ft=markdown']);
   });
 
   it('handles backslash-escaped spaces in unquoted tokens (Unix only)', () => {
     if (process.platform === 'win32') return; // On Windows, backslashes are literal path separators
-    expect(parseEditorCommand('my\\ editor --wait')).toEqual([
-      'my editor',
-      '--wait',
-    ]);
+    expect(parseEditorCommand('my\\ editor --wait')).toEqual(['my editor', '--wait']);
   });
 
   it('preserves unquoted backslashes on Windows', () => {
     if (process.platform !== 'win32') return; // Only relevant on Windows
-    expect(parseEditorCommand('C:\\Tools\\nvim\\nvim.exe --wait')).toEqual([
-      'C:\\Tools\\nvim\\nvim.exe',
-      '--wait',
-    ]);
+    expect(parseEditorCommand('C:\\Tools\\nvim\\nvim.exe --wait')).toEqual(['C:\\Tools\\nvim\\nvim.exe', '--wait']);
   });
 
   it('handles backslash escapes inside double quotes', () => {
-    expect(parseEditorCommand('"path\\"with\\"quotes" --flag')).toEqual([
-      'path"with"quotes',
-      '--flag',
-    ]);
+    expect(parseEditorCommand('"path\\"with\\"quotes" --flag')).toEqual(['path"with"quotes', '--flag']);
   });
 
   it('preserves backslashes in Windows paths inside double quotes', () => {
@@ -164,9 +147,6 @@ describe('parseEditorCommand', () => {
   });
 
   it('preserves literal backslashes before non-special chars in double quotes', () => {
-    expect(parseEditorCommand('"C:\\Users\\me\\editor" -w')).toEqual([
-      'C:\\Users\\me\\editor',
-      '-w',
-    ]);
+    expect(parseEditorCommand('"C:\\Users\\me\\editor" -w')).toEqual(['C:\\Users\\me\\editor', '-w']);
   });
 });

@@ -151,9 +151,7 @@ describe('buildSection', () => {
       const opts: SectionBuildOptions = {
         includeSkills: true,
         withMcp: false,
-        skills: [
-          { slug: 'test-skill', name: 'Test Skill', description: 'A test' },
-        ],
+        skills: [{ slug: 'test-skill', name: 'Test Skill', description: 'A test' }],
       };
       const section = buildSection('skills', makeMeta(), 'claude-md', 'inline', opts);
       expect(section).not.toBeNull();
@@ -164,9 +162,7 @@ describe('buildSection', () => {
       const opts: SectionBuildOptions = {
         includeSkills: true,
         withMcp: false,
-        skills: [
-          { slug: 'ts', name: 'TS', description: 'TypeScript', triggers: { files: ['tsconfig.json'] } },
-        ],
+        skills: [{ slug: 'ts', name: 'TS', description: 'TypeScript', triggers: { files: ['tsconfig.json'] } }],
       };
       const section = buildSection('skills', makeMeta(), 'claude-md', 'inline', opts);
       expect(section!.content).toContain('tsconfig.json');

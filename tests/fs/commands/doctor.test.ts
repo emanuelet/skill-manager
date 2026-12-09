@@ -22,10 +22,14 @@ afterEach(async () => {
 
 describe('doctorCommand', () => {
   it('passes all checks on clean state with skills', async () => {
-    await createTestSkill('healthy', { name: 'Healthy', description: 'All good' }, {
-      lastDeployed: new Date().toISOString(),
-      lastUsed: new Date().toISOString(),
-    });
+    await createTestSkill(
+      'healthy',
+      { name: 'Healthy', description: 'All good' },
+      {
+        lastDeployed: new Date().toISOString(),
+        lastUsed: new Date().toISOString(),
+      },
+    );
 
     const { doctorCommand } = await import('../../../src/commands/doctor.js');
     await doctorCommand();

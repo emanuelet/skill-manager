@@ -44,8 +44,11 @@ export function parseEditorCommand(editor: string): [cmd: string, ...args: strin
       // on Windows backslashes are literal path separators (preserves UNC paths like \\server\...).
       i++;
       while (i < s.length && s[i] !== '"') {
-        if (s[i] === '\\' && i + 1 < s.length
-          && (s[i + 1] === '"' || (s[i + 1] === '\\' && process.platform !== 'win32'))) {
+        if (
+          s[i] === '\\' &&
+          i + 1 < s.length &&
+          (s[i + 1] === '"' || (s[i + 1] === '\\' && process.platform !== 'win32'))
+        ) {
           i++;
         }
         current += s[i];

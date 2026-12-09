@@ -38,7 +38,7 @@ src/
 │       ├── legacy-command.ts      → Claude Code command file symlink
 │       └── legacy-prompt.ts       → Codex prompt file symlink
 ├── commands/            → CLI command handlers (one file per command group)
-├── tui/                 → Ink v6 terminal UI
+├── tui/                 → Ink v8 terminal UI
 │   ├── App.tsx          → Root component, screen state machine
 │   ├── screens/         → 7 screens (Dashboard, Browser, Detail, Import, Profiles, Sync, Sources)
 │   ├── hooks/           → React hooks for TUI state

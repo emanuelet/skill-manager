@@ -1,11 +1,6 @@
 import fs from 'fs-extra';
 import path from 'path';
-import {
-  CC_COMMANDS_DIR,
-  CODEX_PROMPTS_DIR,
-  AGENTS_SKILLS_DIR,
-  CODEX_LEGACY_SKILLS_DIR,
-} from './paths.js';
+import { CC_COMMANDS_DIR, CODEX_PROMPTS_DIR, AGENTS_SKILLS_DIR, CODEX_LEGACY_SKILLS_DIR } from './paths.js';
 import { buildScannedFile, type ScannedFile } from '../core/dedup.js';
 import { isSymlink, safeReadlink } from './links.js';
 import { parseSkillContent } from '../core/frontmatter.js';
@@ -77,8 +72,12 @@ async function scanSource(source: ScanSource): Promise<ScanResult> {
             // frontmatter name is the stable skill identity across tools.
             let slug = entry.name;
             try {
-              slug = parseSkillContent(content).frontmatter.name ? slugify(parseSkillContent(content).frontmatter.name!) : slug;
-            } catch { /* retain directory name for malformed legacy skills */ }
+              slug = parseSkillContent(content).frontmatter.name
+                ? slugify(parseSkillContent(content).frontmatter.name!)
+                : slug;
+            } catch {
+              /* retain directory name for malformed legacy skills */
+            }
             result.files.push(buildScannedFile(fullPath, source, slug, content));
           }
         }
@@ -114,9 +113,7 @@ async function resolveSkillDir(dirPath: string): Promise<string | null> {
   if (await isSymlink(dirPath)) {
     const target = await safeReadlink(dirPath);
     if (!target) return null;
-    const resolved = path.isAbsolute(target)
-      ? target
-      : path.resolve(path.dirname(dirPath), target);
+    const resolved = path.isAbsolute(target) ? target : path.resolve(path.dirname(dirPath), target);
     if (await fs.pathExists(resolved)) return resolved;
     return null;
   }

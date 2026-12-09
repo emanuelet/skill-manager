@@ -88,9 +88,7 @@ export function useGenerate() {
         }));
       }
 
-      const targets: GenerateTarget[] = state.target === 'both'
-        ? ['claude-md', 'agents-md']
-        : [state.target];
+      const targets: GenerateTarget[] = state.target === 'both' ? ['claude-md', 'agents-md'] : [state.target];
 
       const previewTargets: GeneratePreview['targets'] = [];
 
@@ -145,10 +143,10 @@ export function useGenerate() {
         const filePath = path.join(projectRoot, t.fileName);
 
         // Skip if it will be symlinked away (only for 'both' target)
-        const isSymlinkSource = state.target === 'both' && (
-          (state.symlink === 'claude-to-agents' && t.target === 'claude-md') ||
-          (state.symlink === 'agents-to-claude' && t.target === 'agents-md')
-        );
+        const isSymlinkSource =
+          state.target === 'both' &&
+          ((state.symlink === 'claude-to-agents' && t.target === 'claude-md') ||
+            (state.symlink === 'agents-to-claude' && t.target === 'agents-md'));
 
         if (!isSymlinkSource) {
           // Remove stale symlink so we write a regular file, not through the link
@@ -157,7 +155,9 @@ export function useGenerate() {
             if (stat.isSymbolicLink()) {
               await fs.remove(filePath);
             }
-          } catch { /* doesn't exist yet */ }
+          } catch {
+            /* doesn't exist yet */
+          }
           await fs.writeFile(filePath, t.content, 'utf-8');
           files.push({ fileName: t.fileName, isNew: t.isNew });
         }
@@ -170,32 +170,44 @@ export function useGenerate() {
         const agentsMd = path.join(projectRoot, 'AGENTS.md');
 
         if (state.symlink === 'claude-to-agents') {
-          try { await fs.remove(claudeMd); } catch { /* ok */ }
+          try {
+            await fs.remove(claudeMd);
+          } catch {
+            /* ok */
+          }
           try {
             await fs.symlink('AGENTS.md', claudeMd);
           } catch (symlinkErr) {
-            if (process.platform === 'win32' &&
+            if (
+              process.platform === 'win32' &&
               ((symlinkErr as NodeJS.ErrnoException)?.code === 'EPERM' ||
-               (symlinkErr as NodeJS.ErrnoException)?.code === 'ENOTSUP')) {
+                (symlinkErr as NodeJS.ErrnoException)?.code === 'ENOTSUP')
+            ) {
               throw new Error(
                 'Symlinks require Developer Mode or admin on Windows. ' +
-                'Enable: Settings → Update & Security → For Developers → Developer Mode'
+                  'Enable: Settings → Update & Security → For Developers → Developer Mode',
               );
             }
             throw symlinkErr;
           }
           symlinkMsg = 'CLAUDE.md → AGENTS.md';
         } else {
-          try { await fs.remove(agentsMd); } catch { /* ok */ }
+          try {
+            await fs.remove(agentsMd);
+          } catch {
+            /* ok */
+          }
           try {
             await fs.symlink('CLAUDE.md', agentsMd);
           } catch (symlinkErr) {
-            if (process.platform === 'win32' &&
+            if (
+              process.platform === 'win32' &&
               ((symlinkErr as NodeJS.ErrnoException)?.code === 'EPERM' ||
-               (symlinkErr as NodeJS.ErrnoException)?.code === 'ENOTSUP')) {
+                (symlinkErr as NodeJS.ErrnoException)?.code === 'ENOTSUP')
+            ) {
               throw new Error(
                 'Symlinks require Developer Mode or admin on Windows. ' +
-                'Enable: Settings → Update & Security → For Developers → Developer Mode'
+                  'Enable: Settings → Update & Security → For Developers → Developer Mode',
               );
             }
             throw symlinkErr;

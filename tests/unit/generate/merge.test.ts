@@ -56,10 +56,7 @@ describe('mergeContent', () => {
       'More user content',
     ].join('\n');
 
-    const sections = [
-      section('identity', 'Updated identity'),
-      section('commands', 'Updated commands'),
-    ];
+    const sections = [section('identity', 'Updated identity'), section('commands', 'Updated commands')];
     const result = mergeContent(existing, sections);
 
     expect(result.content).toContain('User header');
@@ -81,10 +78,7 @@ describe('mergeContent', () => {
       '<!-- sm:end commands -->',
     ].join('\n');
 
-    const sections = [
-      section('identity', 'New identity'),
-      section('commands', 'New commands'),
-    ];
+    const sections = [section('identity', 'New identity'), section('commands', 'New commands')];
     const result = mergeContent(existing, sections, 'identity');
 
     expect(result.content).toContain('New identity');
@@ -134,10 +128,7 @@ describe('mergeContent', () => {
       '<!-- sm:end commands -->',
     ].join('\n');
 
-    const sections = [
-      section('identity', 'New identity'),
-      section('commands', 'New commands'),
-    ];
+    const sections = [section('identity', 'New identity'), section('commands', 'New commands')];
     const result = mergeContent(existing, sections);
 
     // The fake begin marker inside identity block should not leak
@@ -152,7 +143,7 @@ describe('mergeContent', () => {
     const existing = [
       '<!-- sm:begin identity -->',
       'Old identity content',
-      '',  // Missing sm:end marker
+      '', // Missing sm:end marker
       'Important user content that must not be lost',
     ].join('\n');
 
@@ -168,8 +159,7 @@ describe('mergeContent', () => {
   });
 
   it('handles CRLF line endings', () => {
-    const existing =
-      '<!-- sm:begin identity -->\r\nOld content\r\n<!-- sm:end identity -->\r\nUser text';
+    const existing = '<!-- sm:begin identity -->\r\nOld content\r\n<!-- sm:end identity -->\r\nUser text';
 
     const sections = [section('identity', 'New content')];
     const result = mergeContent(existing, sections);
@@ -221,11 +211,7 @@ describe('mergeContent', () => {
 
 describe('detectDrift', () => {
   it('detects when block content differs', () => {
-    const existing = [
-      '<!-- sm:begin identity -->',
-      'Old content',
-      '<!-- sm:end identity -->',
-    ].join('\n');
+    const existing = ['<!-- sm:begin identity -->', 'Old content', '<!-- sm:end identity -->'].join('\n');
 
     const sections = [section('identity', 'New content')];
     const drift = detectDrift(existing, sections);
@@ -237,11 +223,7 @@ describe('detectDrift', () => {
   });
 
   it('returns empty when content matches', () => {
-    const existing = [
-      '<!-- sm:begin identity -->',
-      'Same content',
-      '<!-- sm:end identity -->',
-    ].join('\n');
+    const existing = ['<!-- sm:begin identity -->', 'Same content', '<!-- sm:end identity -->'].join('\n');
 
     const sections = [section('identity', 'Same content')];
     const drift = detectDrift(existing, sections);
@@ -258,11 +240,7 @@ describe('detectDrift', () => {
 
 describe('hasManagedBlocks', () => {
   it('returns true when blocks exist', () => {
-    const content = [
-      '<!-- sm:begin identity -->',
-      'Content',
-      '<!-- sm:end identity -->',
-    ].join('\n');
+    const content = ['<!-- sm:begin identity -->', 'Content', '<!-- sm:end identity -->'].join('\n');
     expect(hasManagedBlocks(content)).toBe(true);
   });
 

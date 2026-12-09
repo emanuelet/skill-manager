@@ -96,7 +96,8 @@ export async function importSingleSkill(opts: ImportSkillOpts): Promise<void> {
         const isRepoRoot = entries.includes('.git');
         const sourceFile = path.basename(opts.source.originalPath!);
         for (const entry of entries) {
-          if (entry === sourceFile || entry === 'SKILL.md' || entry === '.sm-meta.json' || entry === '.sm-history.json') continue;
+          if (entry === sourceFile || entry === 'SKILL.md' || entry === '.sm-meta.json' || entry === '.sm-history.json')
+            continue;
           // At repo root, skip hidden entries (.git, .github, …) and node_modules
           // but still copy companion content like references/.
           if (isRepoRoot && (entry.startsWith('.') || entry === 'node_modules')) continue;
@@ -115,10 +116,7 @@ export async function importSingleSkill(opts: ImportSkillOpts): Promise<void> {
  * Deploy a single skill to specified tools.
  * Returns the number of successful deployments.
  */
-export async function deploySingleSkill(
-  slug: string,
-  tools: ToolName[],
-): Promise<number> {
+export async function deploySingleSkill(slug: string, tools: ToolName[]): Promise<number> {
   let count = 0;
   for (const tool of tools) {
     try {

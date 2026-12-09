@@ -16,9 +16,7 @@ export async function historyCommand(name: string): Promise<void> {
   }
 
   console.log(chalk.bold(`\nVersion history for ${name}\n`));
-  console.log(
-    chalk.dim('  Ver   Date                          Hash      Message')
-  );
+  console.log(chalk.dim('  Ver   Date                          Hash      Message'));
 
   for (const entry of history.entries) {
     const ver = `v${entry.version}`.padEnd(5);

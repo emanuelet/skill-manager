@@ -59,9 +59,7 @@ describe('formatTable', () => {
   });
 
   it('respects fixed column width', () => {
-    const columns: Column[] = [
-      { header: 'X', key: 'x', width: 10 },
-    ];
+    const columns: Column[] = [{ header: 'X', key: 'x', width: 10 }];
     const rows = [{ x: 'hi' }];
     const result = formatTable(rows, columns);
     const lines = result.split('\n');
@@ -80,9 +78,7 @@ describe('formatTable', () => {
   });
 
   it('right-aligns columns', () => {
-    const columns: Column[] = [
-      { header: 'Num', key: 'n', width: 10, align: 'right' },
-    ];
+    const columns: Column[] = [{ header: 'Num', key: 'n', width: 10, align: 'right' }];
     const rows = [{ n: '42' }];
     const result = formatTable(rows, columns);
     const lines = result.split('\n');
@@ -92,9 +88,7 @@ describe('formatTable', () => {
   });
 
   it('center-aligns columns', () => {
-    const columns: Column[] = [
-      { header: 'Mid', key: 'm', width: 10, align: 'center' },
-    ];
+    const columns: Column[] = [{ header: 'Mid', key: 'm', width: 10, align: 'center' }];
     const rows = [{ m: 'hi' }];
     const result = formatTable(rows, columns);
     const lines = result.split('\n');
@@ -107,9 +101,7 @@ describe('formatTable', () => {
   });
 
   it('uses format function when provided', () => {
-    const columns: Column[] = [
-      { header: 'Val', key: 'v', format: (v) => `[${v}]` },
-    ];
+    const columns: Column[] = [{ header: 'Val', key: 'v', format: (v) => `[${v}]` }];
     const rows = [{ v: 'x' }];
     const result = formatTable(rows, columns);
     expect(result).toContain('[x]');

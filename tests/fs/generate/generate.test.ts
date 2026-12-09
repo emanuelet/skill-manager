@@ -67,7 +67,8 @@ describe('end-to-end generate', () => {
     });
     await fs.ensureDir(path.join(tmpDir, 'src'));
 
-    const { collectProjectFacts, inferProjectMeta, buildAllSections, renderSections, mergeContent } = await importModules();
+    const { collectProjectFacts, inferProjectMeta, buildAllSections, renderSections, mergeContent } =
+      await importModules();
 
     // First generation
     const facts1 = await collectProjectFacts(tmpDir);
@@ -149,7 +150,13 @@ describe('end-to-end generate', () => {
 
     const facts = await collectProjectFacts(tmpDir);
     const meta = inferProjectMeta(facts);
-    const sections = buildAllSections(meta, 'claude-md', 'inline', { includeSkills: false, withMcp: false }, 'commands');
+    const sections = buildAllSections(
+      meta,
+      'claude-md',
+      'inline',
+      { includeSkills: false, withMcp: false },
+      'commands',
+    );
     const content = renderSections(sections);
 
     expect(content).toContain('<!-- sm:begin commands -->');
@@ -159,7 +166,8 @@ describe('end-to-end generate', () => {
   it('hasManagedBlocks detects generated content', async () => {
     await fs.writeJson(path.join(tmpDir, 'package.json'), { name: 'test' });
 
-    const { collectProjectFacts, inferProjectMeta, buildAllSections, renderSections, hasManagedBlocks } = await importModules();
+    const { collectProjectFacts, inferProjectMeta, buildAllSections, renderSections, hasManagedBlocks } =
+      await importModules();
 
     const facts = await collectProjectFacts(tmpDir);
     const meta = inferProjectMeta(facts);

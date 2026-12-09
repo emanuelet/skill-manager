@@ -13,11 +13,7 @@ export interface DiffHunk {
  * Compute a unified diff between two texts.
  * Returns structured hunks with context lines for rendering.
  */
-export function computeUnifiedDiff(
-  oldText: string,
-  newText: string,
-  contextLines = 3,
-): DiffHunk[] {
+export function computeUnifiedDiff(oldText: string, newText: string, contextLines = 3): DiffHunk[] {
   const oldLines = oldText.split('\n');
   const newLines = newText.split('\n');
 
@@ -60,7 +56,7 @@ export function computeUnifiedDiff(
 
   // Group into hunks with context
   const hunks: DiffHunk[] = [];
-  const changeIndices = edits.map((e, idx) => e.type !== 'equal' ? idx : -1).filter((idx) => idx !== -1);
+  const changeIndices = edits.map((e, idx) => (e.type !== 'equal' ? idx : -1)).filter((idx) => idx !== -1);
 
   if (changeIndices.length === 0) return [];
 

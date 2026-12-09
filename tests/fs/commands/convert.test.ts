@@ -21,9 +21,13 @@ afterEach(async () => {
 
 describe('convertCommand', () => {
   it('converts a legacy-command skill to skill format', async () => {
-    await createTestSkill('legacy', { name: 'Legacy', description: 'Old format' }, {
-      deployAs: { cc: 'legacy-command', codex: 'legacy-prompt' },
-    });
+    await createTestSkill(
+      'legacy',
+      { name: 'Legacy', description: 'Old format' },
+      {
+        deployAs: { cc: 'legacy-command', codex: 'legacy-prompt' },
+      },
+    );
 
     // Manually set format to legacy-command in meta
     const { skillMetaFile } = await import('../../../src/fs/paths.js');

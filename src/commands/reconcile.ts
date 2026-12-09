@@ -73,7 +73,9 @@ export async function reconcileDuplicatesCommand(opts: ReconcileOptions): Promis
     merged++;
   }
 
-  console.log(opts.apply
-    ? `\nReconciled ${merged} duplicate${merged === 1 ? '' : 's'}; skipped ${skipped}.`
-    : `\nWould reconcile ${merged} duplicate${merged === 1 ? '' : 's'}; skipped ${skipped}. Run with --apply to proceed.`);
+  console.log(
+    opts.apply
+      ? `\nReconciled ${merged} duplicate${merged === 1 ? '' : 's'}; skipped ${skipped}.`
+      : `\nWould reconcile ${merged} duplicate${merged === 1 ? '' : 's'}; skipped ${skipped}. Run with --apply to proceed.`,
+  );
 }

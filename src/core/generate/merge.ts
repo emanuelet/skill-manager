@@ -52,14 +52,8 @@ function parseManagedBlocks(content: string): ParsedBlock[] {
  * - New sections are appended at the end
  * - Content outside managed blocks is never touched
  */
-export function mergeContent(
-  existing: string,
-  sections: GeneratedSection[],
-  sectionFilter?: SectionName,
-): MergeResult {
-  const filteredSections = sectionFilter
-    ? sections.filter((s) => s.name === sectionFilter)
-    : sections;
+export function mergeContent(existing: string, sections: GeneratedSection[], sectionFilter?: SectionName): MergeResult {
+  const filteredSections = sectionFilter ? sections.filter((s) => s.name === sectionFilter) : sections;
 
   const blocks = parseManagedBlocks(existing);
   const existingBlockNames = new Set(blocks.map((b) => b.name));

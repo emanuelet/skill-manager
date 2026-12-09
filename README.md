@@ -28,7 +28,8 @@ A unified tool for managing skills across **Claude Code**, **Codex CLI**, and **
 
 ## Requirements
 
-- Node.js 20+
+- Node.js 24+
+- pnpm 12.14+ (or run `mise install`)
 - macOS or Linux
 
 ## Installation
@@ -37,7 +38,7 @@ A unified tool for managing skills across **Claude Code**, **Codex CLI**, and **
 git clone <repo-url> && cd skill-manager
 pnpm install
 pnpm build
-pnpm link --global .
+pnpm add -g "$PWD"
 ```
 
 This makes the `sm` command available globally.
@@ -799,8 +800,8 @@ Optional config at `~/.skill-manager/config.toml`:
 ```toml
 defaultTools = ["cc", "agents"]
 autoSync = true
-autoAdopt = true           # auto-detect and import unmanaged skills (default: true)
-logLevel = "info"          # debug | info | warn | error
+autoAdopt = true # auto-detect and import unmanaged skills (default: true)
+logLevel = "info" # debug | info | warn | error
 # editor = "code"          # override $EDITOR
 ```
 
@@ -820,7 +821,7 @@ pnpm lint                  # Type check
 pnpm test                  # Run tests
 ```
 
-The project uses TypeScript with ESM modules, built by `tsup`, with Ink v6 (React 19) for the TUI.
+The project uses TypeScript with ESM modules, built by `tsdown`, with Ink v8 (React 19) for the TUI.
 
 ## Security
 

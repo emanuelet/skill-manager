@@ -30,7 +30,9 @@ export function FrontmatterEditor({
 }: FrontmatterEditorProps) {
   return (
     <Box flexDirection="column" marginTop={1}>
-      <Text color={colors.text} bold>Edit Frontmatter</Text>
+      <Text color={colors.text} bold>
+        Edit Frontmatter
+      </Text>
       <Box flexDirection="column" marginTop={1}>
         {FIELD_KEYS.map((key, i) => {
           const selected = i === fieldIndex;
@@ -40,7 +42,10 @@ export function FrontmatterEditor({
 
           return (
             <Box key={key} gap={1}>
-              <Text color={labelColor}>{indicator}{FIELD_LABELS[key].padEnd(12)}</Text>
+              <Text color={labelColor}>
+                {indicator}
+                {FIELD_LABELS[key].padEnd(12)}
+              </Text>
               {active ? (
                 <TextInput
                   defaultValue={fields[key]}
@@ -48,9 +53,7 @@ export function FrontmatterEditor({
                   onSubmit={onFieldSubmit}
                 />
               ) : (
-                <Text color={selected ? colors.text : colors.dim}>
-                  {fields[key] || '(empty)'}
-                </Text>
+                <Text color={selected ? colors.text : colors.dim}>{fields[key] || '(empty)'}</Text>
               )}
             </Box>
           );
@@ -62,17 +65,18 @@ export function FrontmatterEditor({
         </Box>
       )}
       <HelpBar
-        bindings={editingField
-          ? [
-            { key: 'Enter', action: 'confirm' },
-            { key: 'Esc', action: 'cancel field' },
-          ]
-          : [
-            { key: 'j/k', action: 'navigate' },
-            { key: 'Enter', action: 'edit field' },
-            { key: 's', action: 'save' },
-            { key: 'Esc', action: 'discard' },
-          ]
+        bindings={
+          editingField
+            ? [
+                { key: 'Enter', action: 'confirm' },
+                { key: 'Esc', action: 'cancel field' },
+              ]
+            : [
+                { key: 'j/k', action: 'navigate' },
+                { key: 'Enter', action: 'edit field' },
+                { key: 's', action: 'save' },
+                { key: 'Esc', action: 'discard' },
+              ]
         }
       />
     </Box>

@@ -10,39 +10,35 @@ export const listSkillsSchema = z.object({
   limit: z.number().int().min(1).max(100).optional().describe('Maximum skills to return (default: 20, max: 100)'),
 });
 
-export const listSkillsHandler = withToolHandler(
-  async (args: z.infer<typeof listSkillsSchema>) => {
-    let skills = await listSkills();
-    const links = await getLinkRecords();
+export const listSkillsHandler = withToolHandler(async (args: z.infer<typeof listSkillsSchema>) => {
+  let skills = await listSkills();
+  const links = await getLinkRecords();
 
-    if (args.tag) {
-      const tag = args.tag.toLowerCase();
-      skills = skills.filter((s) =>
-        s.tags.some((t) => t.toLowerCase() === tag),
-      );
-    }
+  if (args.tag) {
+    const tag = args.tag.toLowerCase();
+    skills = skills.filter((s) => s.tags.some((t) => t.toLowerCase() === tag));
+  }
 
-    const results = skills.map((s) => {
-      const skillLinks = links.filter((l) => l.slug === s.slug);
-      return {
-        slug: s.slug,
-        name: s.name,
-        description: s.description,
-        tags: s.tags,
-        deployedTo: [...new Set(skillLinks.map((l) => l.tool))],
-      };
-    });
-
-    const filtered = args.deployed_only ? results.filter((r) => r.deployedTo.length > 0) : results;
-    const offset = args.offset ?? 0;
-    const limit = args.limit ?? 20;
-
+  const results = skills.map((s) => {
+    const skillLinks = links.filter((l) => l.slug === s.slug);
     return {
-      skills: filtered.slice(offset, offset + limit),
-      total: filtered.length,
-      offset,
-      limit,
-      has_more: offset + limit < filtered.length,
+      slug: s.slug,
+      name: s.name,
+      description: s.description,
+      tags: s.tags,
+      deployedTo: [...new Set(skillLinks.map((l) => l.tool))],
     };
-  },
-);
+  });
+
+  const filtered = args.deployed_only ? results.filter((r) => r.deployedTo.length > 0) : results;
+  const offset = args.offset ?? 0;
+  const limit = args.limit ?? 20;
+
+  return {
+    skills: filtered.slice(offset, offset + limit),
+    total: filtered.length,
+    offset,
+    limit,
+    has_more: offset + limit < filtered.length,
+  };
+});

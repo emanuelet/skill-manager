@@ -35,10 +35,7 @@ interface CliGenerateOpts {
 const VALID_MODES: GenerateMode[] = ['inline', 'reference', 'summary'];
 const VALID_SYMLINKS: SymlinkMode[] = ['claude-to-agents', 'agents-to-claude', 'none'];
 
-function resolveOptions(
-  target: GenerateTarget | 'both',
-  opts: CliGenerateOpts,
-): GenerateOptions {
+function resolveOptions(target: GenerateTarget | 'both', opts: CliGenerateOpts): GenerateOptions {
   const mode = (opts.mode ?? 'inline') as string;
   if (!VALID_MODES.includes(mode as GenerateMode)) {
     throw new GenerateError(`Unknown mode: ${mode}. Valid: ${VALID_MODES.join(', ')}`);
@@ -67,10 +64,7 @@ function resolveOptions(
   };
 }
 
-export async function generateCommand(
-  target: GenerateTarget | 'both',
-  opts: CliGenerateOpts,
-): Promise<void> {
+export async function generateCommand(target: GenerateTarget | 'both', opts: CliGenerateOpts): Promise<void> {
   const options = resolveOptions(target, opts);
   const { results, effectiveSymlink } = await runGenerate(options);
 
@@ -141,14 +135,15 @@ async function createRelativeSymlink(
   try {
     await fs.symlink(targetName, linkPath);
   } catch (err) {
-    if (process.platform === 'win32' &&
-      ((err as NodeJS.ErrnoException)?.code === 'EPERM' ||
-       (err as NodeJS.ErrnoException)?.code === 'ENOTSUP')) {
+    if (
+      process.platform === 'win32' &&
+      ((err as NodeJS.ErrnoException)?.code === 'EPERM' || (err as NodeJS.ErrnoException)?.code === 'ENOTSUP')
+    ) {
       throw new GenerateError(
         `Permission denied creating symlink: ${linkName} → ${targetName}\n` +
-        `On Windows, symlinks require Developer Mode or administrator privileges.\n` +
-        `Enable Developer Mode: Settings → Update & Security → For Developers → Developer Mode\n` +
-        `Alternatively, run without --symlink to generate both files independently.`
+          `On Windows, symlinks require Developer Mode or administrator privileges.\n` +
+          `Enable Developer Mode: Settings → Update & Security → For Developers → Developer Mode\n` +
+          `Alternatively, run without --symlink to generate both files independently.`,
       );
     }
     throw err;
@@ -207,15 +202,10 @@ export async function runGenerate(options: GenerateOptions): Promise<GenerateOut
   }
 
   // Determine effective symlink mode: explicit CLI flag wins, then config, then 'none'
-  const symlink: SymlinkMode = options.symlink
-    ?? (config?.symlink as SymlinkMode | undefined)
-    ?? 'none';
+  const symlink: SymlinkMode = options.symlink ?? (config?.symlink as SymlinkMode | undefined) ?? 'none';
 
   // 6. Determine targets
-  const targets: GenerateTarget[] =
-    options.target === 'both'
-      ? ['claude-md', 'agents-md']
-      : [options.target];
+  const targets: GenerateTarget[] = options.target === 'both' ? ['claude-md', 'agents-md'] : [options.target];
 
   const results: GenerateResult[] = [];
 
@@ -247,10 +237,10 @@ export async function runGenerate(options: GenerateOptions): Promise<GenerateOut
     if (options.write) {
       // If this will be symlinked away, skip writing to the link source
       // Only applies for 'both' target — single-target must always write
-      const isSymlinkSource = options.target === 'both' && (
-        symlink === 'claude-to-agents' && target === 'claude-md' ||
-        symlink === 'agents-to-claude' && target === 'agents-md'
-      );
+      const isSymlinkSource =
+        options.target === 'both' &&
+        ((symlink === 'claude-to-agents' && target === 'claude-md') ||
+          (symlink === 'agents-to-claude' && target === 'agents-md'));
 
       if (!isSymlinkSource) {
         // Remove stale symlink so we write a regular file, not through the link
@@ -259,7 +249,9 @@ export async function runGenerate(options: GenerateOptions): Promise<GenerateOut
           if (stat.isSymbolicLink()) {
             await fs.remove(filePath);
           }
-        } catch { /* doesn't exist yet */ }
+        } catch {
+          /* doesn't exist yet */
+        }
         await fs.writeFile(filePath, mergeResult.content, 'utf-8');
       }
     }

@@ -31,7 +31,7 @@ describe('PackSchema', () => {
         description: 'test',
         repos: [],
         skills: [{ slug: 'ok' }], // missing repo
-      })
+      }),
     ).toThrow();
   });
 });
@@ -114,10 +114,7 @@ describe('matchPackSkills', () => {
   });
 
   it('disambiguates same slug across different repos', () => {
-    const remoteSkills = [
-      makeRemote('deploy', repoA),
-      makeRemote('deploy', repoB),
-    ];
+    const remoteSkills = [makeRemote('deploy', repoA), makeRemote('deploy', repoB)];
     const refs = [{ slug: 'deploy', repo: repoB }];
 
     const { matched, missing } = matchPackSkills(refs, remoteSkills);
@@ -127,11 +124,7 @@ describe('matchPackSkills', () => {
   });
 
   it('matches multiple skills from different repos', () => {
-    const remoteSkills = [
-      makeRemote('lint', repoA),
-      makeRemote('deploy', repoB),
-      makeRemote('deploy', repoA),
-    ];
+    const remoteSkills = [makeRemote('lint', repoA), makeRemote('deploy', repoB), makeRemote('deploy', repoA)];
     const refs = [
       { slug: 'lint', repo: repoA },
       { slug: 'deploy', repo: repoB },

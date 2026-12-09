@@ -19,10 +19,7 @@ export async function deploySkill(
   return { linkPath, targetPath: target };
 }
 
-export async function undeploySkill(
-  slug: string,
-  targetDir: string,
-): Promise<boolean> {
+export async function undeploySkill(slug: string, targetDir: string): Promise<boolean> {
   const linkPath = path.join(targetDir, slug);
   return removeLink(linkPath);
 }

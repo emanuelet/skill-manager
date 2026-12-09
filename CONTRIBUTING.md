@@ -7,10 +7,10 @@ git clone https://github.com/omrikais/skill-manager.git
 cd skill-manager
 pnpm install
 pnpm build
-pnpm link --global # makes `sm` available globally
+pnpm add -g "$PWD" # links `sm` globally; rebuilds are picked up automatically
 ```
 
-Requires Node.js 24+ and pnpm 12.9.0 (pinned in `package.json` and `mise.toml`).
+Requires Node.js 24+ and pnpm 12.14.0 (pinned in `package.json` and `mise.toml`).
 Run `mise install` to install the project tools, then use `pnpm dev` for watch mode.
 
 Type checking uses TypeScript 7 via the `@typescript/native` alias (`tsc`).
@@ -26,7 +26,7 @@ src/core/          Business logic (skill, meta, state, config, deploy resolution
 src/fs/            Filesystem operations (symlinks, scanner, backup, path constants)
 src/deploy/        Deploy engine and format strategies
 src/commands/      CLI command handlers
-src/tui/           Ink v6 TUI (screens, hooks, components)
+src/tui/           Ink v8 TUI (screens, hooks, components)
 src/mcp/           MCP server (tools, resources, setup)
 src/utils/         Errors, logger, slug, table formatting
 tests/             Vitest test suite (unit, fs, deploy)
