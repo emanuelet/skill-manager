@@ -59,6 +59,30 @@ describe('hooksSetupCommand', () => {
     expect(settings.hooks.SessionStart).toHaveLength(1);
   });
 
+  it.each(['{ "permissions": { "allow": ["Read"] }, }', '[1]', 'null'])(
+    'leaves an unusable settings file untouched: %s',
+    async (content) => {
+      const { CC_HOME } = await import('../../src/fs/paths.js');
+      const { hooksSetupCommand } = await import('../../src/commands/hooks.js');
+      const settingsPath = path.join(CC_HOME, 'settings.json');
+      await fs.outputFile(settingsPath, content);
+
+      await expect(hooksSetupCommand({})).rejects.toThrow('left unchanged');
+      expect(await fs.readFile(settingsPath, 'utf-8')).toBe(content);
+    },
+  );
+
+  it('treats an empty settings file as new', async () => {
+    const { CC_HOME } = await import('../../src/fs/paths.js');
+    const { hooksSetupCommand } = await import('../../src/commands/hooks.js');
+    const settingsPath = path.join(CC_HOME, 'settings.json');
+    await fs.outputFile(settingsPath, '\n');
+
+    await hooksSetupCommand({});
+
+    expect((await fs.readJson(settingsPath)).hooks.SessionStart).toHaveLength(1);
+  });
+
   it('writes to project settings with --project flag', async () => {
     const { hooksSetupCommand } = await import('../../src/commands/hooks.js');
 

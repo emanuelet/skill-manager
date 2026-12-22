@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- `sm hooks setup` no longer overwrites a settings file it cannot parse; it stops and leaves the file unchanged
+
 ## [1.5.0] - 2026-12-22
 ### Added
 

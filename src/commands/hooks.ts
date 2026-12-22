@@ -48,6 +48,26 @@ interface HooksSetupOptions {
   project?: boolean;
 }
 
+/** A missing or empty file is a fresh start; anything unreadable must never be overwritten. */
+async function readSettings(settingsPath: string): Promise<Record<string, unknown>> {
+  if (!(await fs.pathExists(settingsPath))) return {};
+  const raw = (await fs.readFile(settingsPath, 'utf-8')).replace(/^\uFEFF/, '').trim();
+  if (!raw) return {};
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch (err) {
+    throw new UsageError(
+      `${settingsPath} is not valid JSON, so it was left unchanged. Fix it and run again. (${(err as Error).message})`,
+    );
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new UsageError(`${settingsPath} does not contain a JSON object, so it was left unchanged.`);
+  }
+  return parsed as Record<string, unknown>;
+}
+
 export async function hooksSetupCommand(opts: HooksSetupOptions): Promise<void> {
   const hookEntry = {
     matcher: '',
@@ -67,14 +87,7 @@ export async function hooksSetupCommand(opts: HooksSetupOptions): Promise<void> 
   // Ensure directory exists
   await fs.ensureDir(path.dirname(settingsPath));
 
-  let settings: Record<string, unknown> = {};
-  if (await fs.pathExists(settingsPath)) {
-    try {
-      settings = await fs.readJson(settingsPath);
-    } catch {
-      // Start fresh if file is corrupted
-    }
-  }
+  const settings = await readSettings(settingsPath);
 
   // Check if already configured
   const hooks = settings.hooks as Record<string, unknown[]> | undefined;
