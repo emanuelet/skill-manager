@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-22
 ### Added
 
 - `pnpm install:global` builds, packs and installs `sm` globally as a self-contained copy
