@@ -280,4 +280,33 @@ describe('internal usage ledger', () => {
     expect((await usageBySlug()).get('review')?.useCount).toBe(3);
     input.close();
   });
+
+  it('reads OpenCode v2 session_part rows alongside v1 history', async () => {
+    const file = path.join(tmp.home, '.local/share/opencode/opencode.db');
+    await fs.ensureDir(path.dirname(file));
+    const input = new DatabaseSync(file);
+    input.exec(
+      `CREATE TABLE session_v2(id TEXT PRIMARY KEY, directory TEXT);
+       CREATE TABLE session_part(message_id TEXT, session_id TEXT, ordinal INTEGER, data TEXT, time_updated INTEGER);`,
+    );
+    input.prepare('INSERT INTO session_v2 VALUES (?, ?)').run('s', '/repo');
+    input.prepare('INSERT INTO session_part VALUES (?, ?, ?, ?, ?)').run(
+      'm',
+      's',
+      0,
+      JSON.stringify({
+        type: 'tool',
+        id: 'call1',
+        name: 'skill',
+        state: { status: 'completed', input: { id: 'review' } },
+        time: { created: Date.now() },
+      }),
+      1000,
+    );
+    const { refreshUsage, usageBySlug } = await import('../../src/core/usage.js');
+    await refreshUsage();
+    await refreshUsage();
+    expect((await usageBySlug()).get('review')?.useCount).toBe(1);
+    input.close();
+  });
 });

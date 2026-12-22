@@ -129,6 +129,47 @@ describe('native usage extraction', () => {
     );
   });
 
+  it('reads OpenCode v2 native and MCP tool parts', () => {
+    const part = (name: string, input: object, text?: string) => ({
+      id: 'm:0',
+      session_id: 's1',
+      directory: '/repo',
+      data: {
+        type: 'tool',
+        id: 'call1',
+        name,
+        state: { status: 'completed', input, content: [{ type: 'text', text: text ?? 'ok' }] },
+        time: { created: when },
+      },
+    });
+    expect(parseOpenCodePart(part('skill', { id: 'review' }))[0]).toMatchObject({ slug: 'review', kind: 'native' });
+    expect(parseOpenCodePart(part('sm_get_skill', { slug: 'review' }, content))[0]).toMatchObject({
+      slug: 'review',
+      kind: 'mcp',
+    });
+  });
+
+  it('counts Codex SKILL.md reads but not searches, edits or writes', () => {
+    const parse = createTraceParser('codex', '/traces/file.jsonl');
+    const run = (payload: object) =>
+      parse({ type: 'response_item', timestamp: time, payload }, 1).map((event) => event.slug);
+    const exec = (cmd: string) =>
+      run({ type: 'function_call', name: 'exec_command', call_id: 'c', arguments: JSON.stringify({ cmd }) });
+    expect(exec("sed -n '1,260p' /home/u/.agents/skills/review/SKILL.md")).toEqual(['review']);
+    expect(exec('cd /repo && cat .claude/skills/plan/SKILL.md 2>/dev/null')).toEqual(['plan']);
+    expect(exec('rg TODO skills/review/SKILL.md')).toEqual([]);
+    expect(exec('sed -i s/a/b/ skills/review/SKILL.md')).toEqual([]);
+    expect(exec('cat template > skills/review/SKILL.md')).toEqual([]);
+    expect(
+      run({
+        type: 'custom_tool_call',
+        name: 'exec',
+        call_id: 'd',
+        input: 'await tools.exec_command({"cmd":"head -50 /x/skills/review/SKILL.md"})',
+      }),
+    ).toEqual(['review']);
+  });
+
   it('does not fabricate timestamps for malformed or timestamp-free invocations', () => {
     const parse = createTraceParser('claude-code', '/s.jsonl');
     expect(

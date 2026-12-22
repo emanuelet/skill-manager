@@ -17,9 +17,11 @@ upstream's Bun/Rust executables. Upstream provider references:
   `~/.claude/history.jsonl` slash commands and `projects/**/*.jsonl` Skill-tool calls.
   Session tool calls take precedence over slash-command evidence for the same skill/session.
 - [OpenCode](https://github.com/av/skilled/blob/736dcccb46697d3e261ec83ca340168efc575d7c/src/providers/opencode.ts):
-  completed native `skill` calls in the local SQLite session database.
+  completed native `skill` calls in the local SQLite session database: `part` (v1) and
+  `session_part` (v2). v2 MCP calls made inside `execute` are recorded by the live server only.
 - [Codex](https://github.com/av/skilled/blob/736dcccb46697d3e261ec83ca340168efc575d7c/src/providers/codex.ts):
-  `<skill><name>…</name>…</skill>` blocks in session and archived-session JSONL.
+  `<skill><name>…</name>…</skill>` blocks in session and archived-session JSONL, plus shell
+  reads (`cat`, `sed -n`, `head`, …) of `skills/<name>/SKILL.md`.
 - [Droid](https://github.com/av/skilled/blob/736dcccb46697d3e261ec83ca340168efc575d7c/src/providers/droid.ts):
   `Skill "…" is now active` tool results in `~/.factory/sessions`.
 - [Grok](https://github.com/av/skilled/blob/736dcccb46697d3e261ec83ca340168efc575d7c/src/providers/grok.ts):

@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `pnpm install:global` builds, packs and installs `sm` globally as a self-contained copy
+
+### Fixed
+
+- Record skill usage from OpenCode v2 sessions
+- Count Codex skills loaded by reading `SKILL.md`; previously collected rollouts are re-read once
+- Stop counting newer Claude Code built-in commands as skills
+
+### Changed
+
+- Update dependencies, including `@modelcontextprotocol/server` 2.6.0 and pnpm 12.30.1
+
 ## [1.4.0] - 2026-12-09
 
 ## [1.3.7] - 2026-10-07

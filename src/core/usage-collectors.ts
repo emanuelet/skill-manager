@@ -12,6 +12,22 @@ import { resolveProjectRoot } from '../fs/paths.js';
 
 const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite') as typeof import('node:sqlite');
 
+const OPENCODE_TABLES = [
+  {
+    name: 'part',
+    cursor: 'opencode',
+    select: 'SELECT p.id, p.session_id, p.data, s.directory FROM part p JOIN session s ON s.id = p.session_id',
+    tool: "json_extract(p.data, '$.tool')",
+  },
+  {
+    name: 'session_part',
+    cursor: 'opencode-v2',
+    select: `SELECT p.message_id || ':' || p.ordinal AS id, p.session_id, p.data, s.directory
+      FROM session_part p JOIN session_v2 s ON s.id = p.session_id`,
+    tool: "json_extract(p.data, '$.name')",
+  },
+];
+
 export interface CollectorStatus {
   source: string;
   status: 'available' | 'unavailable' | 'error';
@@ -63,7 +79,8 @@ export async function collectAgentUsage(db: Database): Promise<CollectorStatus[]
     const problems: string[] = [];
     for (const file of files) {
       const stat = await fs.stat(file);
-      const fingerprint = `${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeMs}`;
+      // Bump the Codex suffix when its parser learns new evidence, so old rollouts are read again.
+      const fingerprint = `${stat.dev}:${stat.ino}:${stat.size}:${stat.mtimeMs}${source === 'codex' ? ':2' : ''}`;
       const previous = db
         .prepare('SELECT fingerprint FROM usage_files WHERE source = ? AND path = ?')
         .get(source, file) as { fingerprint: string } | undefined;
@@ -132,57 +149,60 @@ export async function collectAgentUsage(db: Database): Promise<CollectorStatus[]
     const input = new DatabaseSync(openCodeDb, { readOnly: true });
     try {
       input.exec('PRAGMA busy_timeout = 1000');
-      const columns = input.prepare('PRAGMA table_info(part)').all();
-      const incremental = columns.some((column) => column.name === 'time_updated');
-      const cursorKey = `opencode:${openCodeDb}`;
-      const stored = db.prepare('SELECT value FROM usage_settings WHERE key = ?').get(cursorKey) as
-        | { value: string }
-        | undefined;
-      const cursor = stored
-        ? (JSON.parse(stored.value) as { identity: string; watermark: number; fullScanAt: number })
-        : undefined;
       const stat = await fs.stat(openCodeDb);
       const identity = `${stat.dev}:${stat.ino}`;
-      const upper = incremental
-        ? Number(input.prepare('SELECT COALESCE(MAX(time_updated), 0) AS value FROM part').get()?.value)
-        : 0;
-      const fullScan =
-        !cursor ||
-        cursor.identity !== identity ||
-        upper < cursor.watermark ||
-        Date.now() - cursor.fullScanAt >= 86_400_000;
-      if (previous?.fingerprint === before && !fullScan) return true;
-      const lower = fullScan ? 0 : Math.max(0, cursor.watermark - 1000);
-      const rows = input
-        .prepare(
-          `SELECT p.id, p.session_id, p.data, s.directory FROM part p
-         JOIN session s ON s.id = p.session_id
-         WHERE ${incremental ? 'p.time_updated >= ? AND p.time_updated <= ? AND' : ''}
-          CASE WHEN json_valid(p.data) THEN json_extract(p.data, '$.type') = 'tool' AND
-          (json_extract(p.data, '$.tool') = 'skill' OR json_extract(p.data, '$.tool') LIKE '%get_skill') ELSE 0 END`,
-        )
-        .all(...(incremental ? [lower, upper] : []));
-      db.exec('BEGIN IMMEDIATE');
-      try {
-        for (const row of rows) {
-          for (const event of parseOpenCodePart(row)) {
-            if (event.project) event.project = resolveProjectRoot(event.project);
-            insertUsageEvent(db, event);
+      // v1 writes `part`; v2 writes `session_part`. An upgraded database has both.
+      for (const table of OPENCODE_TABLES) {
+        const columns = input.prepare(`PRAGMA table_info(${table.name})`).all();
+        if (!columns.length) continue;
+        const incremental = columns.some((column) => column.name === 'time_updated');
+        const cursorKey = `${table.cursor}:${openCodeDb}`;
+        const stored = db.prepare('SELECT value FROM usage_settings WHERE key = ?').get(cursorKey) as
+          | { value: string }
+          | undefined;
+        const cursor = stored
+          ? (JSON.parse(stored.value) as { identity: string; watermark: number; fullScanAt: number })
+          : undefined;
+        const upper = incremental
+          ? Number(input.prepare(`SELECT COALESCE(MAX(time_updated), 0) AS value FROM ${table.name}`).get()?.value)
+          : 0;
+        const fullScan =
+          !cursor ||
+          cursor.identity !== identity ||
+          upper < cursor.watermark ||
+          Date.now() - cursor.fullScanAt >= 86_400_000;
+        if (previous?.fingerprint === before && !fullScan) continue;
+        const lower = fullScan ? 0 : Math.max(0, cursor.watermark - 1000);
+        const rows = input
+          .prepare(
+            `${table.select}
+           WHERE ${incremental ? 'p.time_updated >= ? AND p.time_updated <= ? AND' : ''}
+            CASE WHEN json_valid(p.data) THEN json_extract(p.data, '$.type') = 'tool' AND
+            (${table.tool} = 'skill' OR ${table.tool} LIKE '%get_skill') ELSE 0 END`,
+          )
+          .all(...(incremental ? [lower, upper] : []));
+        db.exec('BEGIN IMMEDIATE');
+        try {
+          for (const row of rows) {
+            for (const event of parseOpenCodePart(row)) {
+              if (event.project) event.project = resolveProjectRoot(event.project);
+              insertUsageEvent(db, event);
+            }
           }
+          if (incremental)
+            db.prepare('INSERT OR REPLACE INTO usage_settings VALUES (?, ?)').run(
+              cursorKey,
+              JSON.stringify({
+                identity,
+                watermark: upper,
+                fullScanAt: fullScan ? Date.now() : cursor!.fullScanAt,
+              }),
+            );
+          db.exec('COMMIT');
+        } catch (error) {
+          db.exec('ROLLBACK');
+          throw error;
         }
-        if (incremental)
-          db.prepare('INSERT OR REPLACE INTO usage_settings VALUES (?, ?)').run(
-            cursorKey,
-            JSON.stringify({
-              identity,
-              watermark: upper,
-              fullScanAt: fullScan ? Date.now() : cursor!.fullScanAt,
-            }),
-          );
-        db.exec('COMMIT');
-      } catch (error) {
-        db.exec('ROLLBACK');
-        throw error;
       }
     } finally {
       input.close();

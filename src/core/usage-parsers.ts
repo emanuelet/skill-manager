@@ -33,6 +33,16 @@ const CLAUDE_COMMANDS = new Set([
   'remote-env',
   'remote-control',
   'fast',
+  'plugin',
+  'plugins',
+  'reload-plugins',
+  'reload-skills',
+  'context',
+  'diff',
+  'reset',
+  'settings',
+  'stats',
+  'statusline',
 ]);
 const GROK_COMMANDS = new Set([
   'compact',
@@ -158,6 +168,9 @@ export function createTraceParser(source: AgentSource, file: string) {
           const result = request && skillPayload(payload.output, request.slug);
           if (request && result) add(request.slug, request.time, payload.call_id, 'mcp', false, payloadUsageId(result));
         }
+        // Codex also loads a skill implicitly by reading its SKILL.md from the shell.
+        for (const slug of codexSkillReads(payload))
+          add(slug, row.timestamp, `read:${payload.call_id}:${slug}`, 'playbook');
         for (const part of Array.isArray(row.payload?.content) ? row.payload.content : []) {
           if (!part || typeof part !== 'object') continue;
           if (part.type !== 'input_text' || typeof part.text !== 'string') continue;
@@ -241,6 +254,31 @@ export function createTraceParser(source: AgentSource, file: string) {
   };
 }
 
+function codexSkillReads(payload: Row | undefined): Set<string> {
+  const slugs = new Set<string>();
+  const commands: string[] = [];
+  try {
+    if (payload?.type === 'function_call' && payload.name === 'exec_command') {
+      const { cmd } = JSON.parse(payload.arguments);
+      if (typeof cmd === 'string') commands.push(cmd);
+    } else if (payload?.type === 'custom_tool_call' && payload.name === 'exec') {
+      // Code mode wraps shell commands in JavaScript; only JSON-quoted literals are recognized.
+      for (const match of String(payload.input).matchAll(/["']?\bcmd["']?\s*:\s*("(?:[^"\\]|\\.)*")/g))
+        commands.push(JSON.parse(match[1]));
+    }
+  } catch {
+    /* malformed tool arguments */
+  }
+  for (const segment of commands.flatMap((command) => command.split(/&&|\|\||[;|\n]/))) {
+    // Reads only: edits, searches and redirects into a file are not invocations.
+    if (!/^\s*(?:cat|sed|head|tail|bat|less|nl)\s/.test(segment)) continue;
+    if (/\ssed\s+-i|^\s*sed\s+-i|(?:^|[^0-9&])>/.test(segment)) continue;
+    for (const match of segment.matchAll(/(?:^|[\s'"/])skills\/(?:[^\s'"/]+\/)*?([^\s'"/]+)\/SKILL\.md(?=$|[\s'"])/g))
+      slugs.add(match[1]);
+  }
+  return slugs;
+}
+
 function historicalMcp(row: Row): { slug: string; timestamp: number; id?: string; usageId?: string } | undefined {
   if (
     row.type !== 'tool' ||
@@ -294,15 +332,24 @@ function skillPayload(value: unknown, slug: string, depth = 0): Row | undefined 
 }
 
 export function parseOpenCodePart(row: Row): UsageEvent[] {
-  const data = typeof row.data === 'string' ? JSON.parse(row.data) : row.data;
+  let data = typeof row.data === 'string' ? JSON.parse(row.data) : row.data;
+  // OpenCode v2 (`session_part`) renamed tool/callID/output/start.
+  if (data?.type === 'tool' && !data.tool && data.name)
+    data = {
+      type: 'tool',
+      tool: data.name,
+      callID: data.id,
+      state: { ...data.state, output: data.state?.content, time: { start: data.time?.created } },
+    };
   if (!data || data.type !== 'tool' || data.state?.status !== 'completed') return [];
   const when = timestamp(data.state.time?.start);
   if (!when) return [];
-  if (data.tool === 'skill' && typeof data.state.input?.name === 'string') {
+  const skill = data.state.input?.name ?? data.state.input?.id;
+  if (data.tool === 'skill' && typeof skill === 'string') {
     return [
       {
         id: eventId('opencode', row.session_id, data.callID ?? row.id),
-        slug: data.state.input.name,
+        slug: skill,
         source: 'opencode',
         kind: 'native',
         timestamp: when,
