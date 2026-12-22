@@ -37,11 +37,12 @@ A unified tool for managing skills across **Claude Code**, **Codex CLI**, and **
 ```bash
 git clone <repo-url> && cd skill-manager
 pnpm install
-pnpm build
-pnpm add -g "$PWD"
+pnpm install:global
 ```
 
-This makes the `sm` command available globally.
+This builds, packs and installs `sm` globally. Run `pnpm install:global` again after pulling changes, then restart any agent that runs `sm mcp`.
+
+For development, `pnpm add -g "$PWD"` links the checkout instead: rebuilds apply immediately, but startup depends on the speed of the checkout's filesystem.
 
 ## Quick Start
 
