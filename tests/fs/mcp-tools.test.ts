@@ -415,6 +415,27 @@ describe('MCP tool handlers', () => {
       expect(data.stats).toHaveLength(1);
       expect(data.stats[0].slug).toBe('analytics-test');
     });
+
+    it('pages skills and reports idle ones as counts', async () => {
+      await createTestSkill('never', { name: 'Never', description: 'Test' });
+      await createTestSkill('old', { name: 'Old', description: 'Test' });
+      const { skillMetaFile } = await import('../../src/fs/paths.js');
+      const longAgo = '2020-01-01T00:00:00.000Z';
+      await fs.writeJson(skillMetaFile('old'), {
+        ...(await fs.readJson(skillMetaFile('old'))),
+        usageCount: 3,
+        lastUsed: longAgo,
+        lastDeployed: longAgo,
+      });
+
+      const { getAnalyticsHandler } = await import('../../src/mcp/tools/get-analytics.js');
+      const data = JSON.parse((await getAnalyticsHandler({ limit: 1 })).content[0].text);
+
+      expect(data.stats.map((s: { slug: string }) => s.slug)).toEqual(['old']);
+      expect(data).toMatchObject({ total: 2, offset: 0, limit: 1, has_more: true });
+      expect(data.unused).toEqual({ neverUsed: 1, notRecent: 1 });
+      expect(data.stale).toEqual({ neverDeployed: 1, notRecent: 1 });
+    });
   });
 
   describe('list_sources', () => {

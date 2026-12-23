@@ -751,7 +751,7 @@ Once registered, the AI assistant gains access to these tools:
 | `deploy_skill`   | Deploy a skill to Claude Code and/or Codex CLI with automatic dependency resolution |
 | `undeploy_skill` | Remove a skill deployment, with dependent safety checks                             |
 | `suggest_skills` | Get paginated trigger-based skill suggestions for a project directory               |
-| `get_analytics`  | View usage statistics, stale skills, and unused skills                              |
+| `get_analytics`  | View paged usage statistics with stale and unused counts                            |
 | `list_sources`   | List configured remote skill sources with sync status                               |
 | `sync_source`    | Sync one or all remote skill sources (git pull + rescan)                            |
 

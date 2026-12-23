@@ -239,7 +239,7 @@ describe('internal usage ledger', () => {
     expect((await usageDetail('review')).count).toBe(1);
   });
 
-  it('collects OpenCode updates incrementally and reconciles late rows even when its fingerprint is unchanged', async () => {
+  it('collects OpenCode updates incrementally without rescanning older rows', async () => {
     const file = path.join(tmp.home, '.local/share/opencode/opencode.db');
     await fs.ensureDir(path.dirname(file));
     const input = new DatabaseSync(file);
@@ -257,27 +257,17 @@ describe('internal usage ledger', () => {
     input.prepare('INSERT INTO part VALUES (?, ?, ?, ?)').run('late', 's', data('late', 'running'), 1000);
     input.prepare('INSERT INTO part VALUES (?, ?, ?, ?)').run('new', 's', data('new', 'completed'), 5000);
     const { refreshUsage, usageBySlug } = await import('../../src/core/usage.js');
-    const { openUsageDb } = await import('../../src/core/usage-store.js');
     await refreshUsage();
     expect((await usageBySlug()).get('review')?.useCount).toBe(1);
-    // Simulate a late/imported row outside the normal update watermark overlap.
+    // A row changed behind the watermark is deliberately not read again.
     input.prepare('UPDATE part SET data = ? WHERE id = ?').run(data('late', 'completed'), 'late');
     await refreshUsage();
     expect((await usageBySlug()).get('review')?.useCount).toBe(1);
-    const db = await openUsageDb();
-    const cursor = db.prepare("SELECT key, value FROM usage_settings WHERE key LIKE 'opencode:%'").get()!;
-    db.prepare('UPDATE usage_settings SET value = ? WHERE key = ?').run(
-      JSON.stringify({ ...JSON.parse(String(cursor.value)), fullScanAt: 0 }),
-      cursor.key,
-    );
-    db.close();
-    await refreshUsage();
-    expect((await usageBySlug()).get('review')?.useCount).toBe(2);
     input
       .prepare('UPDATE part SET data = ?, time_updated = ? WHERE id = ?')
       .run(data('newer', 'completed'), 7000, 'new');
     await refreshUsage();
-    expect((await usageBySlug()).get('review')?.useCount).toBe(3);
+    expect((await usageBySlug()).get('review')?.useCount).toBe(2);
     input.close();
   });
 
@@ -308,5 +298,34 @@ describe('internal usage ledger', () => {
     await refreshUsage();
     expect((await usageBySlug()).get('review')?.useCount).toBe(1);
     input.close();
+  });
+
+  it('removes previously recorded built-in commands and keeps skill commands', async () => {
+    const { openUsageDb, insertUsageEvent } = await import('../../src/core/usage-store.js');
+    const db = await openUsageDb();
+    for (const slug of ['plugins', 'review'])
+      insertUsageEvent(db, {
+        id: slug,
+        slug,
+        source: 'claude-code',
+        kind: 'command',
+        timestamp: Date.now(),
+        session: 's',
+      });
+    db.close();
+    const { refreshUsage, usageBySlug } = await import('../../src/core/usage.js');
+    await refreshUsage();
+    expect([...(await usageBySlug()).keys()]).toEqual(['review']);
+  });
+
+  it('runs read-only queries off the main thread and reports failures', async () => {
+    const file = path.join(tmp.home, 'q.db');
+    const db = new DatabaseSync(file);
+    db.exec('CREATE TABLE t(n INTEGER); INSERT INTO t VALUES (1), (2)');
+    db.close();
+    const { queryOffThread } = await import('../../src/core/sqlite-worker.js');
+    expect(await queryOffThread(file, 'SELECT n FROM t WHERE n > ?', [1])).toEqual([{ n: 2 }]);
+    await expect(queryOffThread(file, 'SELECT * FROM missing')).rejects.toThrow('missing');
+    await expect(queryOffThread(file, 'DELETE FROM t')).rejects.toThrow('readonly');
   });
 });

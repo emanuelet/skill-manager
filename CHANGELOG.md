@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking for MCP callers:** `get_analytics` returns 20 skills per page (`offset`, `limit`), reports `unused` and `stale` as counts instead of lists, and returns the latest 10 searches
+- Read the OpenCode database in full only once instead of daily
+
 ### Fixed
 
+- `get_analytics` no longer blocks the MCP server while reading the OpenCode database
+- Remove built-in commands previously recorded as skill usage
 - `sm hooks setup` no longer overwrites a settings file it cannot parse; it stops and leaves the file unchanged
 
 ## [1.5.0] - 2026-12-22

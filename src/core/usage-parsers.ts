@@ -8,7 +8,7 @@ import type { UsageEvent } from './usage-store.js';
 // oxlint-disable-next-line typescript/no-explicit-any
 type Row = Record<string, any>;
 export type AgentSource = 'claude-code' | 'codex' | 'opencode' | 'grok' | 'droid';
-const CLAUDE_COMMANDS = new Set([
+export const CLAUDE_COMMANDS = new Set([
   'clear',
   'model',
   'usage',
@@ -44,7 +44,7 @@ const CLAUDE_COMMANDS = new Set([
   'stats',
   'statusline',
 ]);
-const GROK_COMMANDS = new Set([
+export const GROK_COMMANDS = new Set([
   'compact',
   'always-approve',
   'context',

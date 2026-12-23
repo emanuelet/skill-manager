@@ -6,7 +6,14 @@ import os from 'node:os';
 import path from 'node:path';
 import fs from 'fs-extra';
 import fg from 'fast-glob';
-import { createTraceParser, parseOpenCodePart, type AgentSource } from './usage-parsers.js';
+import {
+  CLAUDE_COMMANDS,
+  GROK_COMMANDS,
+  createTraceParser,
+  parseOpenCodePart,
+  type AgentSource,
+} from './usage-parsers.js';
+import { queryOffThread } from './sqlite-worker.js';
 import { insertUsageEvent, type UsageEvent } from './usage-store.js';
 import { resolveProjectRoot } from '../fs/paths.js';
 
@@ -160,27 +167,25 @@ export async function collectAgentUsage(db: Database): Promise<CollectorStatus[]
         const stored = db.prepare('SELECT value FROM usage_settings WHERE key = ?').get(cursorKey) as
           | { value: string }
           | undefined;
-        const cursor = stored
-          ? (JSON.parse(stored.value) as { identity: string; watermark: number; fullScanAt: number })
-          : undefined;
+        const cursor = stored ? (JSON.parse(stored.value) as { identity: string; watermark: number }) : undefined;
         const upper = incremental
-          ? Number(input.prepare(`SELECT COALESCE(MAX(time_updated), 0) AS value FROM ${table.name}`).get()?.value)
+          ? Number(
+              (await queryOffThread(openCodeDb, `SELECT COALESCE(MAX(time_updated), 0) AS value FROM ${table.name}`))[0]
+                .value,
+            )
           : 0;
-        const fullScan =
-          !cursor ||
-          cursor.identity !== identity ||
-          upper < cursor.watermark ||
-          Date.now() - cursor.fullScanAt >= 86_400_000;
+        // Read everything only once per database; a replaced or rewound one starts over.
+        const fullScan = !cursor || cursor.identity !== identity || upper < cursor.watermark;
         if (previous?.fingerprint === before && !fullScan) continue;
         const lower = fullScan ? 0 : Math.max(0, cursor.watermark - 1000);
-        const rows = input
-          .prepare(
-            `${table.select}
+        const rows = await queryOffThread(
+          openCodeDb,
+          `${table.select}
            WHERE ${incremental ? 'p.time_updated >= ? AND p.time_updated <= ? AND' : ''}
             CASE WHEN json_valid(p.data) THEN json_extract(p.data, '$.type') = 'tool' AND
             (${table.tool} = 'skill' OR ${table.tool} LIKE '%get_skill') ELSE 0 END`,
-          )
-          .all(...(incremental ? [lower, upper] : []));
+          incremental ? [lower, upper] : [],
+        );
         db.exec('BEGIN IMMEDIATE');
         try {
           for (const row of rows) {
@@ -192,11 +197,7 @@ export async function collectAgentUsage(db: Database): Promise<CollectorStatus[]
           if (incremental)
             db.prepare('INSERT OR REPLACE INTO usage_settings VALUES (?, ?)').run(
               cursorKey,
-              JSON.stringify({
-                identity,
-                watermark: upper,
-                fullScanAt: fullScan ? Date.now() : cursor!.fullScanAt,
-              }),
+              JSON.stringify({ identity, watermark: upper }),
             );
           db.exec('COMMIT');
         } catch (error) {
@@ -212,6 +213,16 @@ export async function collectAgentUsage(db: Database): Promise<CollectorStatus[]
       db.prepare('INSERT OR REPLACE INTO usage_files VALUES (?, ?, ?)').run('opencode', openCodeDb, before);
     return true;
   });
+
+  // Rows recorded before a command was known to be built in are not skill loads.
+  for (const [source, commands] of [
+    ['claude-code', CLAUDE_COMMANDS],
+    ['grok', GROK_COMMANDS],
+  ] as const) {
+    db.prepare(
+      `DELETE FROM usage_events WHERE source = ? AND kind = 'command' AND slug IN (${[...commands].map(() => '?').join()})`,
+    ).run(source, ...commands);
+  }
 
   // Claude's slash-command log is a fallback when the same skill/session has no
   // authoritative Skill-tool observation. It is not an additional invocation.

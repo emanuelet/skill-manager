@@ -31,7 +31,8 @@ upstream's Bun/Rust executables. Upstream provider references:
 `SM_TEST_HOME` isolates all providers for tests. Unchanged JSONL files are skipped;
 changed files are streamed again so session headers and incomplete tails are recovered.
 Stable invocation IDs make repeated collection idempotent. OpenCode's mutable tool rows
-are read through a read-only SQLite connection, including its WAL.
+are read through a read-only SQLite connection, including its WAL, on a worker thread. The
+database is read in full once, then only rows updated since the last refresh.
 
 Missing providers and collection errors are reported independently. Prior event data
 survives a failed refresh. Existing aggregate rows and skill metadata remain fallbacks
@@ -78,7 +79,9 @@ sm analytics --searches --json    # totals and latest 100 searches
 sm analytics --recommend          # local project/global recommendation queries
 ```
 
-The MCP `get_analytics` result includes `searches`, `sources`, and `collectors`.
+The MCP `get_analytics` result includes `searches` (latest 10), `sources`, and `collectors`.
+Its `stats` are paged with `offset` and `limit` (default 20, most used first); `unused` and
+`stale` are counts that separate never used or deployed from not recently.
 Plain `sm analytics --json` retains its existing stats-array format. Analytics are
 queried directly from the local ledger; the former two-minute file cache is no longer
 used, so live MCP activity is visible immediately.
