@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-23
 ### Changed
 
 - **Breaking for MCP callers:** `get_analytics` returns 20 skills per page (`offset`, `limit`), reports `unused` and `stale` as counts instead of lists, and returns the latest 10 searches
